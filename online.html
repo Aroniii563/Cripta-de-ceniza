@@ -32035,10 +32035,12 @@ var ATKRC={coste:1500,
 (function(){
   var R=ATKRC,V=R.VAR;
   R.SIN={samurai:1}; /* clases sin pack de recolores de ataque todavía */
-  if(!meta.atkOwn)meta.atkOwn=[];if(!meta.atkSel)meta.atkSel={};
-  function asegura(){if(!meta.atkOwn)meta.atkOwn=[];if(!meta.atkSel)meta.atkSel={}}
+  function asegura(){if(!meta.atkOwn)meta.atkOwn=[];if(!meta.atkRcSel)meta.atkRcSel={};
+    /* migración: las pruebas antiguas guardaban aquí números y pisaban el estilo de ataque */
+    if(meta.atkSel)Object.keys(meta.atkSel).forEach(function(k){if(typeof meta.atkSel[k]==='number'){if(meta.atkSel[k]>0)meta.atkRcSel[k]=meta.atkSel[k];delete meta.atkSel[k]}})}
+  asegura();
   function owns(cls,v){asegura();return !v||meta.atkOwn.indexOf(cls+':'+V[v].id)>=0}
-  function vOf(cls){asegura();var v=meta.atkSel[cls]|0;return v>0&&v<V.length&&owns(cls,v)?v:0}
+  function vOf(cls){asegura();var v=meta.atkRcSel[cls]|0;return v>0&&v<V.length&&owns(cls,v)?v:0}
   R.owns=owns;R.vOf=vOf;
   function trN(s){try{return typeof trStr==='function'?trStr(s):s}catch(e){return s}}
 
@@ -32186,7 +32188,7 @@ var ATKRC={coste:1500,
     var d;
     switch(cls){
       case 'sorc':d=FXS.flame;return d&&{img:d.img,w:d.fw,h:d.fh};
-      case 'barb':d=FXS.slash;return d&&{img:d.img,w:d.fw*Math.min(4,d.n||1),h:d.fh};
+      case 'barb':d=FXS.slash;return d&&{img:d.img,w:d.fw*Math.min(4,d.n||1),h:d.fh,fw:d.fw};
       case 'rogue':d=PROJS.knife;return d&&{img:d.img,w:d.fw,h:d.fh};
       case 'pal':d=PROJS.shield;return d&&{img:d.img,w:d.fw,h:d.fh};
       case 'druid':d=FXS.bramble;return d&&{img:d.img,w:d.fw,h:d.fh};
@@ -32200,21 +32202,22 @@ var ATKRC={coste:1500,
     }
     return null;
   }
+  var PVC={};
   function pintaPrev(root){
     var pend=false;
-    [].forEach.call(root.querySelectorAll('canvas[data-rcp]'),function(c){
+    [].forEach.call(root.querySelectorAll('.por[data-rcp]:not([data-ok])'),function(c){
       var a=c.getAttribute('data-rcp').split(':'),cls=a[0],vi=+a[1],r=rep(cls);
-      if(!r){pend=true;return}
-      var src=vi?recolored(r.img,vi):r.img;if(!src){pend=true;return}
-      var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);
-      var gr=g.createRadialGradient(48,48,4,48,48,60);gr.addColorStop(0,'#2a2632');gr.addColorStop(1,'#121016');g.fillStyle=gr;g.fillRect(0,0,96,96);
-      var s=Math.min(88/r.w,88/r.h);s=s>=1?Math.floor(s*2)/2:s;
-      var w=r.w*s,h=r.h*s;
-      PR.drawImage.call(g,src,0,r.sy||0,r.w,r.h,Math.round(48-w/2),Math.round(48-h/2),w,h);
+      if(!r||!r.img||!r.img.width){pend=true;return}
+      var key=cls+':'+vi,u=PVC[key];
+      if(!u){var src=vi?recolored(r.img,vi):r.img;if(!src){pend=true;return}
+        try{var cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0);u=PVC[key]=cv.toDataURL()}catch(e){return}}
+      var fw=r.fw||r.w,fh=r.h,n=Math.max(1,Math.round(r.img.width/fw)),s=Math.min(120/fw,120/fh);s=s>=1?Math.floor(s*2)/2:s;
+      c.innerHTML='<span class="atkpv" style="--w:'+fw+'px;--n:'+n+';--s:'+s+';--t:'+(n*.1).toFixed(2)+'s;--y:'+(-(r.sy||0))+'px;width:'+fw+'px;height:'+fh+'px;background-image:url('+u+')"></span>';
+      c.setAttribute('data-ok','1');
     });
     if(pend)setTimeout(function(){if(root.isConnected)pintaPrev(root)},400);
   }
-  function prevHtml(cls,vi){return '<canvas class="rcprev" data-rcp="'+cls+':'+vi+'" width="96" height="96" style="width:96px;height:96px;image-rendering:pixelated;border-radius:6px;display:block;margin:0 auto"></canvas>'}
+  function prevHtml(cls,vi){return '<div class="por atkpor" data-rcp="'+cls+':'+vi+'"></div>'}
   var hdr=function(t){return '<h3 class="skh" style="grid-column:1/-1;margin:14px 0 0;font-size:20px">'+trN(t)+'</h3>'};
 
   /* ---------- Tienda ---------- */
@@ -32222,15 +32225,15 @@ var ATKRC={coste:1500,
   buildShop=function(msg){
     var r=bShop.apply(this,arguments);
     try{
-      var k=shopCls,h=hdr('Recolores de ataque');
-      if(R.SIN[k])return r;
+      var k=shopCls,L=$('shopList');if(R.SIN[k])return r;
+      var h=/Estilos de ataque/.test(L.innerHTML)?'':hdr('Estilos de ataque');
       for(var vi=1;vi<V.length;vi++){
         var own=owns(k,vi),v=V[vi];
-        h+='<div class="skc">'+prevHtml(k,vi)+'<span class="nm" style="color:'+CLASSES[k].col+'">'+trN(v.nombre)+'</span><span class="ef">'+trN('Recolor de ataque')+'</span>'+
+        h+='<div class="skc">'+prevHtml(k,vi)+'<span class="nm">'+trN(v.nombre)+'</span><span class="ef atkd">'+trN('Recolor de ataque')+'</span>'+
           (own?'<span class="price">'+trN('Comprado')+'</span><button class="btn alt" type="button" disabled>'+trN('En tu colección')+'</button>':
           '<span class="price">'+R.coste+' '+trN('oro')+'</span><button class="btn buy" type="button" data-ab="'+vi+'"'+(meta.gold<R.coste?' disabled':'')+'>'+(meta.gold<R.coste?trN('Te faltan')+' '+(R.coste-meta.gold)+' '+trN('oro'):trN('Comprar'))+'</button>')+'</div>';
       }
-      var L=$('shopList');L.insertAdjacentHTML('beforeend',h);pintaPrev(L);
+      L.insertAdjacentHTML('beforeend',h);pintaPrev(L);
     }catch(e){}
     return r;
   };
@@ -32247,35 +32250,35 @@ var ATKRC={coste:1500,
   buildSkins=function(){
     var r=bSkins.apply(this,arguments);
     try{
-      var k=skinCls,cur=vOf(k),h=hdr('Recolores de ataque');
-      if(R.SIN[k])return r;
+      var k=skinCls,cur=vOf(k),L=$('skinList');if(R.SIN[k])return r;
+      var h=/Estilo de ataque/.test(L.innerHTML)?'':hdr('Estilo de ataque');
       for(var vi=0;vi<V.length;vi++){
         var own=owns(k,vi),on=cur===vi;
-        h+='<div class="skc'+(on?' on':'')+'">'+prevHtml(k,vi)+'<span class="nm">'+trN(vi?V[vi].nombre:'Original')+'</span>'+
+        h+='<div class="skc'+(on?' on':'')+'">'+prevHtml(k,vi)+'<span class="nm">'+trN(vi?V[vi].nombre:'Color original')+'</span><span class="ef atkd">'+(vi?trN('Recolor de ataque'):'')+'</span>'+
           (own?'<button class="btn'+(on?' alt':'')+'" type="button" data-ae="'+vi+'"'+(on?' disabled':'')+'>'+trN(on?'Equipado':'Equipar')+'</button>':
           '<span class="price">'+trN('Bloqueado')+' · '+R.coste+' '+trN('oro')+'</span><button class="btn alt" type="button" data-go="shop">'+trN('Ir a la tienda')+'</button>')+'</div>';
       }
-      var L=$('skinList');L.insertAdjacentHTML('beforeend',h);pintaPrev(L);
+      L.insertAdjacentHTML('beforeend',h);pintaPrev(L);
     }catch(e){}
     return r;
   };
   $('pSkins').addEventListener('click',function(e){
     var b=e.target.closest('[data-ae]');if(!b||b.disabled)return;
     var vi=+b.getAttribute('data-ae');if(!owns(skinCls,vi))return;
-    asegura();meta.atkSel[skinCls]=vi;saveMeta();buildSkins();
+    asegura();meta.atkRcSel[skinCls]=vi;saveMeta();buildSkins();
   });
   /* las tiendas al irse a la tienda desde el botón: que abra la pestaña de esa clase */
   $('pSkins').addEventListener('click',function(e){if(e.target.closest('[data-go="shop"]'))shopCls=skinCls},true);
 
   /* ---------- traducciones ---------- */
-  var TRN={"en": {"Recolores de ataque": "Attack recolors", "Recolor de ataque": "Attack recolor", "Original": "Original", "Sangre": "Blood", "Turquesa": "Turquoise", "Rosa arcana": "Arcane Pink", "Sombra": "Shadow", "Plata": "Silver", "Arcoíris": "Rainbow", "Has comprado el recolor de ataque": "You bought the attack recolor", "Te faltan": "You need", "Ir a la tienda": "Go to the shop"}, "pt": {"Recolores de ataque": "Recolorações de ataque", "Recolor de ataque": "Recoloração de ataque", "Original": "Original", "Sangre": "Sangue", "Turquesa": "Turquesa", "Rosa arcana": "Rosa arcano", "Sombra": "Sombra", "Plata": "Prata", "Arcoíris": "Arco-íris", "Has comprado el recolor de ataque": "Compraste a recoloração de ataque", "Te faltan": "Faltam", "Ir a la tienda": "Ir à loja"}, "fr": {"Recolores de ataque": "Variantes de couleur d’attaque", "Recolor de ataque": "Couleur d’attaque", "Original": "Originale", "Sangre": "Sang", "Turquesa": "Turquoise", "Rosa arcana": "Rose arcane", "Sombra": "Ombre", "Plata": "Argent", "Arcoíris": "Arc-en-ciel", "Has comprado el recolor de ataque": "Tu as acheté la couleur d’attaque", "Te faltan": "Il te manque", "Ir a la tienda": "Aller à la boutique"}, "ru": {"Recolores de ataque": "Перекраски атаки", "Recolor de ataque": "Перекраска атаки", "Original": "Оригинал", "Sangre": "Кровь", "Turquesa": "Бирюза", "Rosa arcana": "Тайная роза", "Sombra": "Тень", "Plata": "Серебро", "Arcoíris": "Радуга", "Has comprado el recolor de ataque": "Вы купили перекраску атаки", "Te faltan": "Не хватает", "Ir a la tienda": "В магазин"}, "ja": {"Recolores de ataque": "攻撃カラー", "Recolor de ataque": "攻撃カラー", "Original": "オリジナル", "Sangre": "ブラッド", "Turquesa": "ターコイズ", "Rosa arcana": "アルカナピンク", "Sombra": "シャドウ", "Plata": "シルバー", "Arcoíris": "レインボー", "Has comprado el recolor de ataque": "攻撃カラーを購入しました", "Te faltan": "不足：", "Ir a la tienda": "ショップへ"}};
+  var TRN={"en": {"Recolores de ataque": "Attack recolors", "Color original": "Original color", "Recolor de ataque": "Attack recolor", "Original": "Original", "Sangre": "Blood", "Turquesa": "Turquoise", "Rosa arcana": "Arcane Pink", "Sombra": "Shadow", "Plata": "Silver", "Arcoíris": "Rainbow", "Has comprado el recolor de ataque": "You bought the attack recolor", "Te faltan": "You need", "Ir a la tienda": "Go to the shop"}, "pt": {"Recolores de ataque": "Recolorações de ataque", "Recolor de ataque": "Recoloração de ataque", "Original": "Original", "Sangre": "Sangue", "Turquesa": "Turquesa", "Rosa arcana": "Rosa arcano", "Sombra": "Sombra", "Plata": "Prata", "Arcoíris": "Arco-íris", "Has comprado el recolor de ataque": "Compraste a recoloração de ataque", "Te faltan": "Faltam", "Ir a la tienda": "Ir à loja"}, "fr": {"Recolores de ataque": "Variantes de couleur d’attaque", "Recolor de ataque": "Couleur d’attaque", "Original": "Originale", "Sangre": "Sang", "Turquesa": "Turquoise", "Rosa arcana": "Rose arcane", "Sombra": "Ombre", "Plata": "Argent", "Arcoíris": "Arc-en-ciel", "Has comprado el recolor de ataque": "Tu as acheté la couleur d’attaque", "Te faltan": "Il te manque", "Ir a la tienda": "Aller à la boutique"}, "ru": {"Recolores de ataque": "Перекраски атаки", "Recolor de ataque": "Перекраска атаки", "Original": "Оригинал", "Sangre": "Кровь", "Turquesa": "Бирюза", "Rosa arcana": "Тайная роза", "Sombra": "Тень", "Plata": "Серебро", "Arcoíris": "Радуга", "Has comprado el recolor de ataque": "Вы купили перекраску атаки", "Te faltan": "Не хватает", "Ir a la tienda": "В магазин"}, "ja": {"Recolores de ataque": "攻撃カラー", "Recolor de ataque": "攻撃カラー", "Original": "オリジナル", "Sangre": "ブラッド", "Turquesa": "ターコイズ", "Rosa arcana": "アルカナピンク", "Sombra": "シャドウ", "Plata": "シルバー", "Arcoíris": "レインボー", "Has comprado el recolor de ataque": "攻撃カラーを購入しました", "Te faltan": "不足：", "Ir a la tienda": "ショップへ"}};
   try{if(typeof I18N_DATA!=='undefined')Object.keys(TRN).forEach(function(l){if(I18N_DATA[l])Object.keys(TRN[l]).forEach(function(k){if(I18N_DATA[l][k]===undefined)I18N_DATA[l][k]=TRN[l][k]})});if(typeof i18nLoad==='function')i18nLoad()}catch(e){}
 
   /* ---------- pruebas ---------- */
   window.ataqueRecolorPrueba=function(cls,vi){
     asegura();if(!CLASSES[cls])return 'Clase desconocida';vi=vi|0;
     if(vi&&!owns(cls,vi))meta.atkOwn.push(cls+':'+V[vi].id);
-    meta.atkSel[cls]=vi;saveMeta();return cls+' → '+(vi?V[vi].nombre:'Original');
+    meta.atkRcSel[cls]=vi;saveMeta();return cls+' → '+(vi?V[vi].nombre:'Original');
   };
   window.ataqueRecolorTodos=function(){asegura();Object.keys(CLASSES).forEach(function(k){if(R.SIN[k])return;for(var vi=1;vi<V.length;vi++)if(!owns(k,vi))meta.atkOwn.push(k+':'+V[vi].id)});saveMeta();return 'Los '+((Object.keys(CLASSES).length-1)*6)+' recolores de ataque, desbloqueados'};
 })();
