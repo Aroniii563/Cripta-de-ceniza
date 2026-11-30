@@ -25775,8 +25775,9 @@ var ATKSTY = {
     return '<div class="por atkpor"><span class="atkpv" style="--w:' + d.fw + 'px;--n:' + (d.n || 6) + ';--s:' + (d.s || 1.7) + ';--t:' + (d.t || '.55s') + ';--y:' + (-(d.y || 0) * d.fh) + 'px;width:' + d.fw + 'px;height:' + d.fh + 'px;background-image:url(' + d.src + ')"></span></div>';
   }
   function trd(s) { return s; }   /* el juego traduce el DOM solo */
+  function rcOn(c) { try { return !!(window.__atkRcOn && window.__atkRcOn(c)); } catch (e) { return false; } }
   function cardSkins(o, cls) {
-    var on = (sel(cls) || ATKSTY[cls][0].id) === o.id, own = tiene(o.id);
+    var on = (sel(cls) || ATKSTY[cls][0].id) === o.id && !rcOn(cls), own = tiene(o.id);
     return '<div class="skc' + (on ? ' on' : '') + (o.via === 'maestria' ? ' atkmae' : '') + '">' + prev(o) + '<span class="nm">' + trd(o.name) + '</span><span class="ef atkd">' + trd(o.d) + '</span>' +
       (own ? '<button class="btn' + (on ? ' alt' : '') + '" type="button" data-atk-e="' + o.id + '"' + (on ? ' disabled' : '') + '>' + trd(on ? 'Equipado' : 'Equipar') + '</button>'
            : (o.via === 'tienda' ? '<span class="price">' + mision(o, cls) + '</span><button class="btn alt" type="button" data-go="shop">' + trd('Ir a la tienda') + '</button>'
@@ -25792,7 +25793,7 @@ var ATKSTY = {
   var _bk = buildSkins;
   buildSkins = function () {
     var r = _bk.apply(this, arguments);
-    try { if (ATKSTY[skinCls]) $('skinList').insertAdjacentHTML('beforeend', '<i id="skAtkMark" hidden></i>' + hd('Estilo de ataque') + ATKSTY[skinCls].map(function (o) { return cardSkins(o, skinCls); }).join('')); } catch (e) {}
+    try { if (ATKSTY[skinCls]) $('skinList').insertAdjacentHTML('beforeend', '<i id="skAtkMark" hidden></i>' + hd('Estilo de ataque') + (function () { var L = ATKSTY[skinCls], h = '', put = false; L.forEach(function (o) { if (!put && o.via && o.via !== 'tienda') { h += '<i class="rcslot" hidden></i>'; put = true; } h += cardSkins(o, skinCls); }); return h + (put ? '' : '<i class="rcslot" hidden></i>'); })()); } catch (e) {}
     return r;
   };
   var _bs = buildShop;
@@ -25805,7 +25806,7 @@ var ATKSTY = {
   $('skinList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-atk-e]'); if (!b || b.disabled) return;
     var f = busca(b.getAttribute('data-atk-e')); if (!f || !tiene(f.o.id)) return;
-    meta.atkSel = meta.atkSel || {}; meta.atkSel[f.cls] = f.o.id; saveMeta(); buildSkins();
+    meta.atkSel = meta.atkSel || {}; meta.atkSel[f.cls] = f.o.id; if (meta.atkRcSel) meta.atkRcSel[f.cls] = 0; saveMeta(); buildSkins();
   });
   $('shopList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-atk-b]'); if (!b || b.disabled) return;
@@ -32040,8 +32041,8 @@ var ATKRC={coste:1500,
     if(meta.atkSel)Object.keys(meta.atkSel).forEach(function(k){if(typeof meta.atkSel[k]==='number'){if(meta.atkSel[k]>0)meta.atkRcSel[k]=meta.atkSel[k];delete meta.atkSel[k]}})}
   asegura();
   function owns(cls,v){asegura();return !v||meta.atkOwn.indexOf(cls+':'+V[v].id)>=0}
-  function vOf(cls){asegura();var v=meta.atkRcSel[cls]|0;return v>0&&v<V.length&&owns(cls,v)?v:0}
-  R.owns=owns;R.vOf=vOf;
+  function vOf(cls){asegura();if(meta.atkSel&&meta.atkSel[cls])return 0;var v=meta.atkRcSel[cls]|0;return v>0&&v<V.length&&owns(cls,v)?v:0}
+  R.owns=owns;R.vOf=vOf;window.__atkRcOn=vOf;
   function trN(s){try{return typeof trStr==='function'?trStr(s):s}catch(e){return s}}
 
   /* ---------- color: rampa por luminosidad, mezclada según la saturación ---------- */
@@ -32251,21 +32252,23 @@ var ATKRC={coste:1500,
     var r=bSkins.apply(this,arguments);
     try{
       var k=skinCls,cur=vOf(k),L=$('skinList');if(R.SIN[k])return r;
-      var h=/Estilo de ataque/.test(L.innerHTML)?'':hdr('Estilo de ataque');
-      for(var vi=0;vi<V.length;vi++){
+      var h='';
+      for(var vi=1;vi<V.length;vi++){
         var own=owns(k,vi),on=cur===vi;
-        h+='<div class="skc'+(on?' on':'')+'">'+prevHtml(k,vi)+'<span class="nm">'+trN(vi?V[vi].nombre:'Color original')+'</span><span class="ef atkd">'+(vi?trN('Recolor de ataque'):'')+'</span>'+
+        h+='<div class="skc'+(on?' on':'')+'">'+prevHtml(k,vi)+'<span class="nm">'+trN(V[vi].nombre)+'</span><span class="ef atkd">'+trN('Recolor de ataque')+'</span>'+
           (own?'<button class="btn'+(on?' alt':'')+'" type="button" data-ae="'+vi+'"'+(on?' disabled':'')+'>'+trN(on?'Equipado':'Equipar')+'</button>':
           '<span class="price">'+trN('Bloqueado')+' · '+R.coste+' '+trN('oro')+'</span><button class="btn alt" type="button" data-go="shop">'+trN('Ir a la tienda')+'</button>')+'</div>';
       }
-      L.insertAdjacentHTML('beforeend',h);pintaPrev(L);
+      var slot=L.querySelector('.rcslot');
+      if(slot)slot.insertAdjacentHTML('beforebegin',h);else L.insertAdjacentHTML('beforeend',h);
+      pintaPrev(L);
     }catch(e){}
     return r;
   };
   $('pSkins').addEventListener('click',function(e){
     var b=e.target.closest('[data-ae]');if(!b||b.disabled)return;
     var vi=+b.getAttribute('data-ae');if(!owns(skinCls,vi))return;
-    asegura();meta.atkRcSel[skinCls]=vi;saveMeta();buildSkins();
+    asegura();meta.atkRcSel[skinCls]=vi;if(meta.atkSel)delete meta.atkSel[skinCls];saveMeta();buildSkins();
   });
   /* las tiendas al irse a la tienda desde el botón: que abra la pestaña de esa clase */
   $('pSkins').addEventListener('click',function(e){if(e.target.closest('[data-go="shop"]'))shopCls=skinCls},true);
@@ -32278,7 +32281,7 @@ var ATKRC={coste:1500,
   window.ataqueRecolorPrueba=function(cls,vi){
     asegura();if(!CLASSES[cls])return 'Clase desconocida';vi=vi|0;
     if(vi&&!owns(cls,vi))meta.atkOwn.push(cls+':'+V[vi].id);
-    meta.atkRcSel[cls]=vi;saveMeta();return cls+' → '+(vi?V[vi].nombre:'Original');
+    meta.atkRcSel[cls]=vi;if(meta.atkSel)delete meta.atkSel[cls];saveMeta();return cls+' → '+(vi?V[vi].nombre:'Original');
   };
   window.ataqueRecolorTodos=function(){asegura();Object.keys(CLASSES).forEach(function(k){if(R.SIN[k])return;for(var vi=1;vi<V.length;vi++)if(!owns(k,vi))meta.atkOwn.push(k+':'+V[vi].id)});saveMeta();return 'Los '+((Object.keys(CLASSES).length-1)*6)+' recolores de ataque, desbloqueados'};
 })();
