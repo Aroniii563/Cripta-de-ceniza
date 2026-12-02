@@ -8270,10 +8270,28 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   var ICONS=['espadas','luna','corona','calavera','rosa','cuervo','ojo','serpiente','sol','llama','forja','zarpazo','ancla','libro','reloj','pluma'];
   function ic(i,px){return '<img src="clanes/clan_'+ICONS[(i|0)%ICONS.length]+'.png" alt="" width="'+px+'" height="'+px+'" style="image-rendering:pixelated;vertical-align:middle">'}
   var BNN=[['clan_cripta','Las Puertas de la Cripta'],['clan_japon','El Castillo de las Mil Linternas'],['clan_china','La Fortaleza del Dragón de Jade'],['clan_grecia','La Acrópolis del Sol Poniente'],['clan_roma','El Palacio de las Águilas'],['clan_azteca','El Templo de la Serpiente Emplumada'],['clan_espana','El Alcázar de las Dos Aguas'],['clan_nordica','El Salón del Fiordo Helado'],['clan_egipto','El Palacio del Sol Eterno'],['clan_india','El Palacio de Mármol de los Mil Espejos'],['clan_top50','El Torreón de la Brasa'],['clan_top25','La Fortaleza de Plata Lunar'],['clan_top1','La Ciudadela de la Llama Coronada']];
-  var editBn=false,curBn=null;
+  var curBn=null;
+  /* --- reputación: puntos totales del clan → recompensas (marco, fondo, marco, fondo…). Cada nivel pide el doble que el anterior.
+     Para añadir recompensas basta con añadir líneas aquí: {t:'m'|'f', id, n:nombre, c:color del marco} --- */
+  var REPD=[{t:'m',id:'rm_hierro',n:'Marco de Hierro',c:'#8a8f98'},{t:'f',id:'clan_japon'},{t:'m',id:'rm_bronce',n:'Marco de Bronce',c:'#b8743a'},{t:'f',id:'clan_china'},
+    {t:'m',id:'rm_plata',n:'Marco de Plata',c:'#cfd6e0'},{t:'f',id:'clan_grecia'},{t:'m',id:'rm_oro',n:'Marco de Oro',c:'#e4b93c'},{t:'f',id:'clan_roma'},
+    {t:'m',id:'rm_onix',n:'Marco de Ónix',c:'#7a4fc0'},{t:'f',id:'clan_azteca'}];
+  var REP=REPD.map(function(r,i){r.p=50000*Math.pow(2,i);return r}),REPF={};
+  REP.forEach(function(r){if(r.t==='f')REPF[r.id]=r.p});
+  /* recompensas por quedar arriba en el ranking semanal de clanes (los marcos son provisionales hasta diseñarlos) */
+  var OTH=[{t:'f',id:'clan_top50',q:50,r:'Acaba una semana en el top 50 de clanes'},{t:'f',id:'clan_top25',q:25,r:'Acaba una semana en el top 25 de clanes'},{t:'f',id:'clan_top1',q:1,r:'Acaba una semana con tu clan en 1.º puesto'},
+    {t:'m',id:'rm_top50',q:50,n:'Marco de la Brasa',c:'#e0782c',r:'Acaba una semana en el top 50 de clanes'},{t:'m',id:'rm_top25',q:25,n:'Marco de Plata Lunar',c:'#a9c4ee',r:'Acaba una semana en el top 25 de clanes'},{t:'m',id:'rm_top1',q:1,n:'Marco de la Llama Coronada',c:'#ffd24a',r:'Acaba una semana con tu clan en 1.º puesto'}];
+  function bnName(id){for(var i=0;i<BNN.length;i++)if(BNN[i][0]===id)return BNN[i][1];return id}
+  function bnLock(id){
+    if(REPF[id])return 'Reputación · '+pts(REPF[id])+' puntos';
+    if(/^clan_top/.test(id))return 'Top de clanes';
+    return 'Próximamente';
+  }
+  var LOCK='<svg class="rpLkI" viewBox="0 0 12 14" width="22" height="26" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#d8c48a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" fill="#d8c48a"/><rect x="5" y="9" width="2" height="3" fill="#0c1415"/></svg>';
   function bnOk(id){
     if(!id)return false;
     if(id==='clan_cripta')return true;
+    if(REPF[id])return ((D.clan&&D.clan.pts)|0)>=REPF[id];
     if(/^clan_top/.test(id))return !!window.clanBanTiene&&window.clanBanTiene(id);
     return BNN.some(function(b){return b[0]===id})&&!!window.fondoClanTiene&&window.fondoClanTiene(id);
   }
@@ -8304,6 +8322,25 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     '#pClan td .btn{margin-left:4px}#pClan .ccode{letter-spacing:.2em;font-weight:700;color:var(--gold);font-size:18px}#pClan label.chk{display:flex;gap:8px;align-items:center;color:var(--muted)}'+
     '#pClan td.cl,#pClan th.cl{text-align:left}';
   document.head.appendChild(st);
+  var st2=document.createElement('style');
+  st2.textContent='#pClan .edSec{margin:0 0 22px}#pClan .edSt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}#pClan .edSt b{color:var(--gold)}'+
+    '#pClan .bnGrid button .bnLk{display:block;color:#d8c48a;font-size:11px;margin-top:2px}'+
+    '#pClan .rpTop{display:flex;gap:26px;flex-wrap:wrap;margin:0 0 8px;color:var(--muted)}#pClan .rpTop b{color:var(--gold);margin-left:6px;font-size:18px}'+
+    '#pClan .rpBar{height:12px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;margin:0 0 6px;position:relative}#pClan .rpBar i{display:block;height:100%;background:linear-gradient(180deg,#f0d27a,#b8862c);image-rendering:pixelated}'+
+    '#pClan .rpScroll{overflow-x:auto;padding:6px 0 14px;margin:0 0 10px}#pClan .rpTrack{display:flex;width:max-content;min-width:100%;justify-content:flex-start}'+
+    '#pClan .rpN{position:relative;width:168px;flex:0 0 168px;display:flex;flex-direction:column;align-items:center;text-align:center}'+
+    '#pClan .rpN::before{content:"";position:absolute;left:0;right:0;top:150px;height:4px;background:#2a2418;box-shadow:0 0 0 1px #000;z-index:0}#pClan .rpN:first-child::before{left:50%}#pClan .rpN:last-child::before{right:50%}#pClan .rpN::before{background:var(--g,#2a2418)}'+
+    '#pClan .rpRw{position:relative;width:132px;height:62px;display:flex;align-items:center;justify-content:center;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;overflow:hidden}#pClan .rpRw img.bn{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}'+
+    '#pClan .rpRw.lk img.bn,#pClan .rpRw.lk .rpFr{filter:brightness(.38) saturate(.6)}#pClan .rpLk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,10,.25)}#pClan .rpLkI{filter:drop-shadow(0 2px 0 #000)}'+
+    '#pClan .rpFr{width:46px;height:46px;box-sizing:border-box;border:4px solid var(--fc,#e4b93c);box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,0 0 10px var(--fc,#e4b93c);background:#0c1415;display:flex;align-items:center;justify-content:center;padding:0}#pClan .rpFr img{width:30px!important;height:30px!important}'+
+    '#pClan .rpNm{height:34px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.15;color:#d8c48a;margin:4px 0 0;max-width:150px}'+
+    '#pClan .rpDia{position:relative;z-index:1;width:56px;height:56px;margin:18px 0 22px;transform:rotate(45deg);background:linear-gradient(135deg,#1b1a1e,#0c1415);border:2px solid #6b4e1c;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #3a2d12;display:flex;align-items:center;justify-content:center}'+
+    '#pClan .rpDia b{transform:rotate(-45deg);font-family:var(--display);font-weight:400;font-size:20px;color:#8c7a4a;text-shadow:2px 2px 0 #000}'+
+    '#pClan .rpN.done .rpDia{border-color:var(--gold);background:linear-gradient(135deg,#6b4e1c,#2a1f0a);box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #b8862c,0 0 14px rgba(240,210,122,.45)}#pClan .rpN.done .rpDia b{color:#ffe9a8}'+
+    '#pClan .rpN.nx .rpDia{border-color:var(--gold);animation:rpP 1.6s steps(2) infinite}@keyframes rpP{50%{box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #3a2d12,0 0 12px rgba(240,210,122,.6)}}'+
+    '#pClan .rpCond{position:relative;z-index:1;min-width:120px;padding:6px 8px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;font-size:12px;color:var(--muted)}#pClan .rpN.done .rpCond{border-color:var(--gold);color:#f0d27a}'+
+    '#pClan .rpOth{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px}#pClan .rpCard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;text-align:center;font-size:12px}#pClan .rpCard .rpRw{width:100%;max-width:190px;height:70px}#pClan .rpCard b{color:#d8c48a;font-weight:400}#pClan .rpCard.ok{border-color:var(--gold)}#pClan .rpCard span{color:var(--muted)}';
+  document.head.appendChild(st2);
   sec=document.createElement('section');sec.id='pClan';sec.hidden=true;
   sec.innerHTML='<h2>Clan</h2><p class="lead">Únete a un clan o crea el tuyo. Cada partida de más de 1 minuto suma puntos a tu clan según el tiempo que aguantes y tus bajas. Hay un ranking semanal (se reinicia cada lunes, hora UTC) y otro histórico.</p><div class="tabs" id="clTabs"></div><p class="mapmsg" id="clMsg" aria-live="polite"></p><div id="clBody"></div>';
   var after=ge('pStats');after.parentNode.insertBefore(sec,after);
@@ -8325,7 +8362,11 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   }
   function say(m,b){msg=m||'';bad=!!b;var el=ge('clMsg');if(el){el.textContent=msg;el.style.color=bad?'#e8786a':''}}
   function tabs(){
-    ge('clTabs').innerHTML=[['mine',D.me?'Mi clan':'Unirse o crear'],['rank','Ranking de clanes']].map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view)+'">'+a[1]+'</button>'}).join('');
+    var L=[['mine',D.me?'Mi clan':'Unirse o crear']];
+    if(D.me&&D.me.role==='l')L.push(['edit','Editar clan']);
+    if(D.me)L.push(['rep','Reputación']);
+    L.push(['rank','Ranking de clanes']);
+    ge('clTabs').innerHTML=L.map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view)+'">'+a[1]+'</button>'}).join('');
   }
   function body(h){ge('clBody').innerHTML=h}
 
@@ -8345,11 +8386,13 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     C.myMember().then(function(m){
       if(my!==sk)return;
       D.me=m;
-      if(!m){tabs();return cached('top:all',function(){return C.topClans(false,30)}).then(function(rows){if(my!==sk)return;D.list=rows;renderNo();syncTags()})}
+      if(!m){if(view==='edit'||view==='rep')view='mine';tabs();return cached('top:all',function(){return C.topClans(false,30)}).then(function(rows){if(my!==sk)return;D.list=rows;renderNo();syncTags()})}
       return cached('mine:'+m.clan,function(){return Promise.all([C.getClan(m.clan),C.clanMembers(m.clan),C.clanCode(m.clan)])}).then(function(r){
         if(my!==sk)return;
         if(!r[0]){D.me=null;return loadMine()}
-        D.clan=r[0];D.members=r[1];D.code=r[2];tabs();renderMine();
+        D.clan=r[0];D.members=r[1];D.code=r[2];
+        if(view==='edit'&&D.me.role!=='l')view='mine';
+        tabs();if(view==='edit')renderEdit();else if(view==='rep')renderRep();else renderMine();
         syncTags();
       });
     }).catch(function(e){if(my===sk){body('');say(err(e),true)}});
@@ -8369,7 +8412,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   }
 
   /* --- sin clan: unirse o crear --- */
-  var form={name:'',tag:'',icon:0,open:true},editIc=false;
+  var form={name:'',tag:'',icon:0,open:true};
   function renderNo(){
     var h='<h3>Unirse con un código</h3><div class="cfm"><input type="text" id="clCode" maxlength="6" placeholder="Código de invitación" autocomplete="off"><button class="btn" id="clJoinCode" type="button">Unirse</button></div>'+
       '<h3>Buscar un clan por su nombre</h3><div class="cfm"><input type="text" id="clFind" maxlength="20" placeholder="Nombre exacto del clan" autocomplete="off"><button class="btn alt" id="clFindGo" type="button">Buscar</button></div><div id="clFound"></div>'+
@@ -8414,26 +8457,33 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(busy)return;busy=true;say('');
     fn().then(function(){
       busy=false;say(ok);CA={};
-      view='mine';loadMine();
+      if(view!=='edit'&&view!=='rep')view='mine';
+      loadMine();
     }).catch(function(e){busy=false;say(err(e),true)});
   }
 
   /* --- mi clan --- */
-  function renderMine(){
-    var c=D.clan,me=D.me,wk=C.weekId(),role=me.role,ms=D.members.slice().sort(function(a,b){return (b.pts||0)-(a.pts||0)});
-    var wsum=0;ms.forEach(function(m){if(m.wk===wk)wsum+=m.wpts||0});
-    var bid=bnOk(c.banner)?c.banner:'clan_cripta';
-    var h='<div class="chead cbn" id="clHead"><div class="cscr"></div>'+(me.role==='l'?'<button class="btn alt bnPick" type="button" data-ca="banner">'+(editBn?'Cerrar banners':'Cambiar banner')+'</button>':'')+'<div class="cshield">'+ic(c.icon,128)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
+  function headHtml(ms,wsum){
+    var c=D.clan,me=D.me,role=me.role;
+    return '<div class="chead cbn" id="clHead"><div class="cscr"></div><div class="cshield">'+ic(c.icon,128)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
       '<div class="csum"><span>Miembros<b>'+ms.length+'/'+C.CLAN_MAX+'</b></span><span>Puntos totales<b>'+pts(c.pts)+'</b></span><span>Puntos esta semana<b>'+pts(wsum)+'</b></span><span>Tu rango<b>'+ROLE[role]+'</b></span></div></div>';
+  }
+  function headAnim(){
+    if(curBn){try{curBn.stop()}catch(e){}curBn=null}
+    var bid=bnOk(D.clan.banner)?D.clan.banner:'clan_cripta';
+    try{var hh=ge('clHead');if(hh&&typeof bannerPerfil==='function')curBn=bannerPerfil(hh,bid)}catch(e){}
+  }
+  function sums(){
+    var wk=C.weekId(),ms=D.members.slice().sort(function(a,b){return (b.pts||0)-(a.pts||0)}),w=0;
+    ms.forEach(function(m){if(m.wk===wk)w+=m.wpts||0});
+    return {ms:ms,w:w,wk:wk};
+  }
+  function renderMine(){
+    var c=D.clan,me=D.me,role=me.role,S=sums(),ms=S.ms,wk=S.wk;
+    var h=headHtml(ms,S.w);
     if(D.code)h+='<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>';
     h+='<p class="lead">Recompensa semanal para todos los miembros que aporten al menos 100 puntos: 1.º 50.000 de oro · 2.º a 10.º 25.000 · 11.º a 50.º 12.500 · del 51.º en adelante 5.000. Se cobra al abrir el juego la semana siguiente.</p>';
-    var ctl='';
-    if(role==='l')ctl+='<button class="btn alt sm" type="button" data-ca="open">'+(c.open?'Cambiar a solo con invitación':'Cambiar a abierto')+'</button>';
-    if(role==='l')ctl+='<button class="btn alt sm" type="button" data-ca="icon">'+(editIc?'Cerrar iconos':'Cambiar icono')+'</button>';
-    ctl+='<button class="btn alt sm" type="button" data-ca="leave" style="border-color:#b8363f">Salir del clan</button>';
-    h+='<div class="crow">'+ctl+'</div>';
-    if(role==='l'&&editIc)h+='<p class="lead">Elige el nuevo icono del clan:</p><div class="cic" id="clIcons2">'+ICONS.map(function(n,i){return '<button type="button" data-ce="'+i+'" aria-pressed="'+(i===(c.icon|0))+'" aria-label="Icono">'+ic(i,32)+'</button>'}).join('')+'</div>';
-    if(role==='l'&&editBn)h+='<p class="lead">Elige el banner del clan:</p><div class="bnGrid">'+BNN.map(function(b){var ok=bnOk(b[0]);return '<button type="button" data-cb="'+b[0]+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(b[0]===bid)+'"><img src="banners/mini_'+b[0]+'.webp" alt="">'+b[1]+(ok?'':' · bloqueado')+'</button>'}).join('')+'</div>';
+    h+='<div class="crow"><button class="btn alt sm" type="button" data-ca="leave" style="border-color:#b8363f">Salir del clan</button></div>';
     h+='<div class="tscroll"><table class="stt"><tr><th>#</th><th class="cl">Jugador</th><th>Rango</th><th>Semana</th><th>Total</th><th></th></tr>';
     ms.forEach(function(m,i){
       var isMe=m.id===C.user.uid,act='';
@@ -8447,8 +8497,46 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
       h+='<tr'+(isMe?' class="me"':'')+'><td>'+(i+1)+'</td><td class="cl">'+nt(m.nick||'Jugador')+'</td><td>'+ROLE[m.role]+'</td><td>'+pts(m.wk===wk?(m.wpts||0):0)+'</td><td>'+pts(m.pts)+'</td><td>'+act+'</td></tr>';
     });
     body(h+'</table></div>');
+    headAnim();
+  }
+
+  /* --- editar clan (solo el líder): abierto/cerrado, icono y fondo --- */
+  function renderEdit(){
+    var c=D.clan,S=sums(),bid=bnOk(c.banner)?c.banner:'clan_cripta';
+    var h=headHtml(S.ms,S.w);
+    h+='<div class="edSec"><h3>Acceso al clan</h3><div class="edSt"><span>Ahora mismo el clan es <b>'+(c.open?'abierto: cualquiera puede entrar sin código':'cerrado: solo se entra con el código de invitación')+'</b>.</span><button class="btn alt sm" type="button" data-ca="open">'+(c.open?'Cambiar a cerrado':'Cambiar a abierto')+'</button></div></div>';
+    h+='<div class="edSec"><h3>Icono del clan</h3><div class="cic" id="clIcons2">'+ICONS.map(function(n,i){return '<button type="button" data-ce="'+i+'" aria-pressed="'+(i===(c.icon|0))+'" aria-label="Icono">'+ic(i,32)+'</button>'}).join('')+'</div></div>';
+    h+='<div class="edSec"><h3>Fondo del clan</h3><p class="lead">Los fondos de reputación se desbloquean al subir los puntos totales del clan (pestaña Reputación).</p><div class="bnGrid">'+BNN.map(function(b){var ok=bnOk(b[0]);return '<button type="button" data-cb="'+b[0]+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(b[0]===bid)+'"><img src="banners/mini_'+b[0]+'.webp" alt="">'+b[1]+(ok?'':'<span class="bnLk">🔒 '+bnLock(b[0])+'</span>')+'</button>'}).join('')+'</div></div>';
+    body(h);headAnim();
+  }
+
+  /* --- reputación: recompensas por los puntos totales del clan --- */
+  function rwBox(r,ok){
+    var inner;
+    if(r.t==='f')inner='<img class="bn" src="banners/mini_'+r.id+'.webp" alt="">';
+    else inner='<div class="rpFr" style="--fc:'+r.c+'">'+ic(D.clan.icon,30)+'</div>';
+    return '<div class="rpRw'+(ok?'':' lk')+'">'+inner+(ok?'':'<span class="rpLk">'+LOCK+'</span>')+'</div>';
+  }
+  function renderRep(){
+    var cp=D.clan.pts|0,done=0;
+    REP.forEach(function(r){if(cp>=r.p)done++});
+    var nx=REP[done],h='<div class="rpTop"><span>Puntos totales del clan<b>'+pts(cp)+'</b></span>'+(nx?'<span>Siguiente recompensa<b>'+pts(nx.p)+'</b></span>':'<span><b>¡Tu clan tiene todas las recompensas de reputación!</b></span>')+'</div>';
+    var prev=done?REP[done-1].p:0,pc=nx?Math.max(0,Math.min(100,(cp-prev)/(nx.p-prev)*100)):100;
+    h+='<div class="rpBar"><i style="width:'+pc.toFixed(1)+'%"></i></div>';
+    h+='<p class="lead">Cada nivel se consigue al aumentar los puntos totales del clan. Todos los miembros ganan puntos con sus partidas.</p>';
+    h+='<div class="rpScroll"><div class="rpTrack">'+REP.map(function(r,i){
+      var ok=cp>=r.p,nm=r.t==='f'?bnName(r.id):r.n;
+      function sg(k){return k>=REP.length?0:(cp>=REP[k].p?1:(k===done?pc/100:0))}
+      var f1=Math.max(0,sg(i)*2-1)*50,f2=50+Math.min(1,sg(i+1)*2)*50,G='#f0d27a',D0='#2a2418';
+      var gr='linear-gradient(90deg,'+G+' 0 '+f1+'%,'+D0+' '+f1+'% 50%,'+(sg(i+1)>0?G:D0)+' 50% '+f2+'%,'+D0+' '+f2+'% 100%)';
+      return '<div class="rpN'+(ok?' done':(i===done?' nx':''))+'" style="--g:'+gr+'">'+rwBox(r,ok)+'<div class="rpNm" data-nt="1">'+esc(nm)+'</div><div class="rpDia"><b>'+(i+1)+'</b></div><div class="rpCond">'+pts(r.p)+' puntos</div></div>';
+    }).join('')+'</div></div>';
+    h+='<h3>Otras recompensas</h3><p class="lead">Se consiguen acabando la semana en un puesto alto del ranking semanal de clanes. Se desbloquean para ti al cobrar la recompensa semanal.</p><div class="rpOth">'+OTH.map(function(r){
+      var ok=((meta.clanTopBest||99)<=r.q),nm=r.t==='f'?bnName(r.id):r.n;
+      return '<div class="rpCard'+(ok?' ok':'')+'">'+rwBox(r,ok)+'<b>'+esc(nm)+'</b><span>'+r.r+'</span></div>';
+    }).join('')+'</div>';
+    body(h);
     if(curBn){try{curBn.stop()}catch(e){}curBn=null}
-    try{var hh=ge('clHead');if(hh&&typeof bannerPerfil==='function')curBn=bannerPerfil(hh,bid)}catch(e){}
   }
 
   /* --- ranking de clanes --- */
@@ -8478,15 +8566,13 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(e.target.closest('#clJoinCode')){doJoinCode();return}
     if(e.target.closest('#clFindGo')){doFind();return}
     if(e.target.closest('#clCreate')){doCreate();return}
-    if((t=e.target.closest('[data-ce]'))){var ni=+t.getAttribute('data-ce');editIc=false;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:ni,banner:D.clan.banner||''})},'Icono del clan cambiado.');return}
-    if((t=e.target.closest('[data-cb]'))){var bi=t.getAttribute('data-cb');if(!bnOk(bi))return;editBn=false;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:D.clan.icon|0,banner:bi})},'Banner del clan cambiado.');return}
+    if((t=e.target.closest('[data-ce]'))){var ni=+t.getAttribute('data-ce');run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:ni,banner:D.clan.banner||''})},'Icono del clan cambiado.');return}
+    if((t=e.target.closest('[data-cb]'))){var bi=t.getAttribute('data-cb');if(!bnOk(bi))return;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:D.clan.icon|0,banner:bi})},'Banner del clan cambiado.');return}
     if((t=e.target.closest('[data-ci]'))){form.icon=+t.getAttribute('data-ci');form.name=ge('clName').value;form.tag=ge('clTag').value;form.open=ge('clOpen').checked;renderNo();return}
     if((t=e.target.closest('[data-cj]'))){var id=t.getAttribute('data-cj');run(function(){return C.joinClan(id)},'¡Te has unido al clan!');return}
     if((t=e.target.closest('[data-ca]'))){
       var a=t.getAttribute('data-ca'),u=t.getAttribute('data-u');
       if(a==='copy'){try{navigator.clipboard.writeText(D.code);say('Código copiado.')}catch(x){say(D.code)}}
-      else if(a==='icon'){editIc=!editIc;renderMine();return}
-      else if(a==='banner'){editBn=!editBn;renderMine();return}
       else if(a==='open')run(function(){return C.setClan(D.me.clan,{open:!D.clan.open,icon:D.clan.icon|0,banner:D.clan.banner||''})},'Ajuste guardado.');
       else if(a==='leave')confirmDo('¿Salir del clan? Tus puntos aportados se quedarán en el clan.',function(){return C.leaveClan()},'Has salido del clan.');
       else if(a==='kick')confirmDo('¿Expulsar a este jugador del clan?',function(){return C.kick(u)},'Jugador expulsado.');
