@@ -8287,7 +8287,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   var OTH=TOPS.map(function(t){return {t:'f',id:t[1],q:t[0],r:topTxt(t[0])}}).concat(TOPS.map(function(t){return {t:'m',id:t[2],q:t[0],n:t[3],c:t[4],r:topTxt(t[0])}})),OTHF={};
   TOPS.forEach(function(t){if(!/^clan_top/.test(t[1]))OTHF[t[1]]=t[0]});
   var FRM={};REP.concat(OTH).forEach(function(r){if(r.t==='m')FRM[r.id]=r});
-  var FRIMG={rm_top50:'brasa',rm_top25:'plata',rm_top1:'llama',rm_hierro:'rep_hierro',rm_bronce:'rep_bronce',rm_plata:'rep_plata'};Object.keys(FRIMG).forEach(function(k){if(FRM[k])FRM[k].img='clanes/marco_'+FRIMG[k]+'.png'});
+  var FRIMG={rm_top50:'brasa',rm_top25:'plata',rm_top1:'llama',rm_hierro:'rep_hierro',rm_bronce:'rep_bronce',rm_plata:'rep_plata',rm_oro:'rep_oro',rm_onix:'rep_onix',rm_esmeralda:'rep_esmeralda',rm_rubi:'rep_rubi',rm_zafiro:'rep_zafiro',rm_diamante:'rep_diamante'};Object.keys(FRIMG).forEach(function(k){if(FRM[k])FRM[k].img='clanes/marco_'+FRIMG[k]+'.png'});
   function frOk(id){var r=FRM[id];if(!r)return false;if(r.p)return ((D.clan&&D.clan.pts)|0)>=r.p;return !!window.TEST_BUILD||(meta.clanTopBest||99)<=r.q}
   function frLock(id){var r=FRM[id];return r.p?'Reputación · '+pts(r.p)+' puntos':'Top de clanes'}
   /* icono del clan con su marco (si tiene) */
