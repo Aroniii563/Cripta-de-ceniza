@@ -25864,7 +25864,7 @@ var ATKSTY = {
     '#skinList .skc.atkmae{border-color:#c89a34!important;box-shadow:inset 0 0 0 1px #f0c850,0 0 14px rgba(240,200,80,.18)}#skinList .skc.atkmae .nm{color:#f0c850}' +
     '#skinList .skc.atkmae .por.atkpor{background:radial-gradient(circle at 50% 55%,rgba(90,134,255,.28),transparent 65%)}';
   document.head.appendChild(st0);
-  function prev(o) {
+  function prevCfg(o) {
     var d = o.id === 'necro_almas' ? {src: PROJ_SRC.skull.src, fw: 46, fh: 58} : o.id === 'sorc_runas' ? {src: FX_SRC.flame.src, fw: 22, fh: 46, n: 8, s: 2.4, t: '.7s'}
       : SZ[o.id] ? {src: SZ[o.id].flame, fw: 22, fh: 46, n: 8, s: 2.4, t: '.7s'}
       : o.id === 'rogue_dagas' ? {src: PROJ_SRC.knife.src, fw: 56, fh: 49, n: 6, s: 1.6}
@@ -25887,6 +25887,11 @@ var ATKSTY = {
       : PZ[o.id] ? {src: PZ[o.id].meteoro, fw: 96, fh: 128, n: 4, s: .9, t: '.35s'}
       : o.id === 'barb_hachazo' ? {src: FX_SRC.impact.src, fw: 56, fh: 48, n: 6, s: 2.2, t: '.6s'}
       : BZ[o.id] ? {src: BZ[o.id].impact, fw: 56, fh: 48, n: 6, s: 2.2, t: '.6s'} : {src: SPR[o.id].vuelo, fw: SPR[o.id].fw, fh: SPR[o.id].fh};
+    return d;
+  }
+  window.__atkPrevCfg = prevCfg;
+  function prev(o) {
+    var d = prevCfg(o);
     return '<div class="por atkpor"><span class="atkpv" style="--w:' + d.fw + 'px;--n:' + (d.n || 6) + ';--s:' + (d.s || 1.7) + ';--t:' + (d.t || '.55s') + ';--y:' + (-(d.y || 0) * d.fh) + 'px;width:' + d.fw + 'px;height:' + d.fh + 'px;background-image:url(' + d.src + ')"></span></div>';
   }
   function trd(s) { return s; }   /* el juego traduce el DOM solo */
@@ -32318,11 +32323,23 @@ var ATKRC={coste:1500,
     }
     return null;
   }
-  var PVC={};
+  var PVC={},BIM={};
+  /* la vista previa del recolor usa EXACTAMENTE el mismo encuadre, escala y animación que el estilo de ataque base de la clase */
+  function baseCfg(cls){try{var L=ATKSTY[cls];return L&&window.__atkPrevCfg?window.__atkPrevCfg(L[0]):null}catch(e){return null}}
+  function baseImg(src){var e=BIM[src];if(!e){e=BIM[src]=new Image();e.src=src}return e}
   function pintaPrev(root){
     var pend=false;
     [].forEach.call(root.querySelectorAll('.por[data-rcp]:not([data-ok])'),function(c){
-      var a=c.getAttribute('data-rcp').split(':'),cls=a[0],vi=+a[1],r=rep(cls);
+      var a=c.getAttribute('data-rcp').split(':'),cls=a[0],vi=+a[1],cfg=baseCfg(cls);
+      if(cfg&&cfg.src){
+        var im=baseImg(cfg.src);if(!im.complete||!im.naturalWidth){pend=true;return}
+        var k2=cls+':'+vi+':b',u2=PVC[k2];
+        if(!u2){var sr=vi?recolored(im,vi):im;if(!sr){pend=true;return}
+          try{var cv2=document.createElement('canvas');cv2.width=sr.width||im.naturalWidth;cv2.height=sr.height||im.naturalHeight;cv2.getContext('2d').drawImage(sr,0,0);u2=PVC[k2]=cv2.toDataURL()}catch(e){return}}
+        c.innerHTML='<span class="atkpv" style="--w:'+cfg.fw+'px;--n:'+(cfg.n||6)+';--s:'+(cfg.s||1.7)+';--t:'+(cfg.t||'.55s')+';--y:'+(-(cfg.y||0)*cfg.fh)+'px;width:'+cfg.fw+'px;height:'+cfg.fh+'px;background-image:url('+u2+')"></span>';
+        c.setAttribute('data-ok','1');return;
+      }
+      var r=rep(cls);
       if(!r||!r.img||!r.img.width){pend=true;return}
       var key=cls+':'+vi,u=PVC[key];
       if(!u){var src=vi?recolored(r.img,vi):r.img;if(!src){pend=true;return}
