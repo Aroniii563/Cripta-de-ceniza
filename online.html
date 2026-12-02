@@ -8312,7 +8312,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   var CA={};
   function cached(k,fn){var e=CA[k];if(e&&Date.now()-e.t<30000)return Promise.resolve(e.v);return fn().then(function(v){CA[k]={t:Date.now(),v:v};return v})}
   function ge(id){return document.getElementById(id)}
-  function pts(n){return String(n|0).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  function pts(n){return String(Math.trunc(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   function nt(s){return '<span data-nt="1">'+esc(s)+'</span>'}
   function cname(c){return '<b data-nt="1">'+icf(c,32)+' ['+esc(c.tag)+'] '+esc(c.name)+'</b>'}
 
