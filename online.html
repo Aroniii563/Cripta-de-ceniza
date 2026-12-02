@@ -8384,7 +8384,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function tabs(){
     var L=[['mine',D.me?'Mi clan':'Unirse o crear']];
     L.push(['rank','Ranking de clanes']);
-    ge('clTabs').innerHTML=L.map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view||(a[0]==='mine'&&(view==='edit'||view==='rep')))+'">'+a[1]+'</button>'}).join('');
+    ge('clTabs').innerHTML=L.map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view||(a[0]==='mine'&&(view==='edit'||view==='rep'||view==='members')))+'">'+a[1]+'</button>'}).join('');
   }
   function body(h){ge('clBody').innerHTML=h}
 
@@ -8404,13 +8404,13 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     C.myMember().then(function(m){
       if(my!==sk)return;
       D.me=m;
-      if(!m){if(view==='edit'||view==='rep')view='mine';tabs();return cached('top:all',function(){return C.topClans(false,30)}).then(function(rows){if(my!==sk)return;D.list=rows;renderNo();syncTags()})}
+      if(!m){if(view==='edit'||view==='rep'||view==='members')view='mine';tabs();return cached('top:all',function(){return C.topClans(false,30)}).then(function(rows){if(my!==sk)return;D.list=rows;renderNo();syncTags()})}
       return cached('mine:'+m.clan,function(){return Promise.all([C.getClan(m.clan),C.clanMembers(m.clan),C.clanCode(m.clan)])}).then(function(r){
         if(my!==sk)return;
         if(!r[0]){D.me=null;return loadMine()}
         D.clan=r[0];D.members=r[1];D.code=r[2];
         if(view==='edit'&&D.me.role!=='l')view='mine';
-        tabs();if(view==='edit')renderEdit();else if(view==='rep')renderRep();else renderMine();
+        tabs();if(view==='edit')renderEdit();else if(view==='rep')renderRep();else if(view==='members')renderMembers();else renderMine();
         syncTags();
       });
     }).catch(function(e){if(my===sk){body('');say(err(e),true)}});
@@ -8475,7 +8475,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(busy)return;busy=true;say('');
     fn().then(function(){
       busy=false;say(ok);CA={};
-      if(view!=='edit'&&view!=='rep')view='mine';
+      if(view!=='edit'&&view!=='rep'&&view!=='members')view='mine';
       loadMine();
     }).catch(function(e){busy=false;say(err(e),true)});
   }
@@ -8498,7 +8498,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   }
   function navRow(){
     var l=D.me.role==='l';
-    return '<div class="crow">'+(l?'<button class="btn alt sm" type="button" data-cv="edit" aria-pressed="'+(view==='edit')+'">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep" aria-pressed="'+(view==='rep')+'">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
+    return '<div class="crow"><button class="btn alt sm" type="button" data-cv="members" aria-pressed="'+(view==='members')+'">Clan</button>'+(l?'<button class="btn alt sm" type="button" data-cv="edit" aria-pressed="'+(view==='edit')+'">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep" aria-pressed="'+(view==='rep')+'">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
   }
   function renderMine(){
     var c=D.clan,me=D.me,role=me.role,S=sums(),ms=S.ms,wk=S.wk;
@@ -8506,6 +8506,11 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(D.code)h+='<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>';
     h+='<p class="lead">Recompensa semanal para todos los miembros que aporten al menos 100 puntos: 1.º 50.000 de oro · 2.º a 10.º 25.000 · 11.º a 50.º 12.500 · del 51.º en adelante 5.000. Se cobra al abrir el juego la semana siguiente.</p>';
     h+=navRow();
+    body(h);headAnim();
+  }
+  function renderMembers(){
+    var c=D.clan,me=D.me,role=me.role,S=sums(),ms=S.ms,wk=S.wk;
+    var h=headHtml(ms,S.w)+navRow();
     h+='<div class="tscroll"><table class="stt"><tr><th>#</th><th class="cl">Jugador</th><th>Rango</th><th>Semana</th><th>Total</th><th></th></tr>';
     ms.forEach(function(m,i){
       var isMe=m.id===C.user.uid,act='';
