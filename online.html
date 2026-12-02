@@ -8287,10 +8287,15 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   var OTH=TOPS.map(function(t){return {t:'f',id:t[1],q:t[0],r:topTxt(t[0])}}).concat(TOPS.map(function(t){return {t:'m',id:t[2],q:t[0],n:t[3],c:t[4],r:topTxt(t[0])}})),OTHF={};
   TOPS.forEach(function(t){if(!/^clan_top/.test(t[1]))OTHF[t[1]]=t[0]});
   var FRM={};REP.concat(OTH).forEach(function(r){if(r.t==='m')FRM[r.id]=r});
+  var FRIMG={rm_top50:'brasa',rm_top25:'plata',rm_top1:'llama'};Object.keys(FRIMG).forEach(function(k){if(FRM[k])FRM[k].img='clanes/marco_'+FRIMG[k]+'.png'});
   function frOk(id){var r=FRM[id];if(!r)return false;if(r.p)return ((D.clan&&D.clan.pts)|0)>=r.p;return !!window.TEST_BUILD||(meta.clanTopBest||99)<=r.q}
   function frLock(id){var r=FRM[id];return r.p?'Reputación · '+pts(r.p)+' puntos':'Top de clanes'}
   /* icono del clan con su marco (si tiene) */
-  function icf(c,px){var f=c&&FRM[c.frame];if(!f)return ic(c.icon,px);return '<span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,px)+'</span>'}
+  function icf(c,px,fill){
+    var f=c&&FRM[c.frame];if(!f)return ic(c.icon,px);
+    if(f.img){var w=fill?'width:100%;aspect-ratio:1':'width:'+Math.round(px*538/240)+'px;height:'+Math.round(px*538/240)+'px';
+      return '<span class="icf2" style="'+w+'"><img class="icI" src="clanes/clan_'+ICONS[(c.icon|0)%ICONS.length]+'.png" alt=""><img class="icFr" src="'+f.img+'" alt=""></span>'}
+    return '<span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,px)+'</span>'}
   function bnName(id){for(var i=0;i<BNN.length;i++)if(BNN[i][0]===id)return BNN[i][1];return id}
   function bnLock(id){
     if(REPF[id])return 'Reputación · '+pts(REPF[id])+' puntos';
@@ -8315,7 +8320,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function ge(id){return document.getElementById(id)}
   function pts(n){return String(Math.trunc(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   function nt(s){return '<span data-nt="1">'+esc(s)+'</span>'}
-  function cname(c){return '<b data-nt="1">'+icf(c,32)+' ['+esc(c.tag)+'] '+esc(c.name)+'</b>'}
+  function cname(c){return '<b data-nt="1">'+ic(c.icon,32)+' ['+esc(c.tag)+'] '+esc(c.name)+'</b>'}
 
   /* --- pestaña en el menú y panel --- */
   var st=document.createElement('style');
@@ -8353,6 +8358,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     '#pClan .rpOth{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px}#pClan .rpCard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;text-align:center;font-size:12px}#pClan .rpCard .rpRw{width:100%;max-width:190px;height:70px}#pClan .rpCard b{color:#d8c48a;font-weight:400}#pClan .rpCard.ok{border-color:var(--gold)}#pClan .rpCard span{color:var(--muted)}'+
     '#pClan .btn[aria-pressed="true"]:not(.red){border-image:none!important;border:2px solid #fff0b8!important;background:#c8a24f!important;color:#1a1206!important;text-shadow:none!important;box-shadow:0 0 0 2px #000!important}#pClan .btn.red{border-image:none!important;border:2px solid #e0505a!important;background:linear-gradient(180deg,#a8303a,#5e1812)!important;color:#fff!important;text-shadow:1px 1px 0 #000!important;box-shadow:0 0 0 2px #000!important}#pClan .btn.red:hover{background:linear-gradient(180deg,#c43c47,#7a1c24)!important}'+
     '#pClan .icf{display:inline-block;line-height:0;box-sizing:border-box;padding:2px;border:3px solid var(--fc);background:#0c1415;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 8px var(--fc);vertical-align:middle}#pClan .chead.cbn .cshield .icf{width:100%;padding:5px;border-width:6px}#pClan .icf img{display:block}'+
+    '#pClan .icf2{position:relative;display:inline-block;vertical-align:middle;line-height:0;flex:none}#pClan .icf2 img.icI,#pClan .chead.cbn .cshield .icf2 img.icI{position:absolute;left:50%;top:50%;width:43%!important;height:43%!important;margin:0!important;transform:translate(-50%,-50%);image-rendering:pixelated;filter:none!important}#pClan .icf2 img.icFr{position:absolute;left:0;top:0;width:100%!important;height:100%!important;margin:0!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))!important}#pClan .chead.cbn .cshield.fr{width:23%;left:2.5%;top:43%}#pClan .chead.cbn.hasfr .ctxt{left:27.5%}#pClan .chead.cbn .cshield .icf2{display:block;width:100%}#pClan .rpRw.lk .icf2{filter:brightness(.38) saturate(.6)}#pClan .frGrid button .icf2{margin:-8px 0}'+
     '#pClan .frGrid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}#pClan .frGrid button{width:128px;padding:8px 6px;background:#0c1415;border:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;font-size:11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}#pClan .frGrid button[aria-pressed="true"]{border-color:var(--gold);background:var(--panel2)}#pClan .frGrid button.lk{opacity:.55;cursor:not-allowed}#pClan .frGrid .bnLk{color:#d8c48a}';
   document.head.appendChild(st2);
   sec=document.createElement('section');sec.id='pClan';sec.hidden=true;
@@ -8477,7 +8483,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   /* --- mi clan --- */
   function headHtml(ms,wsum){
     var c=D.clan,me=D.me,role=me.role;
-    return '<div class="chead cbn" id="clHead"><div class="cscr"></div><div class="cshield">'+icf(c,128)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
+    return '<div class="chead cbn'+((FRM[c.frame]||{}).img?' hasfr':'')+'" id="clHead"><div class="cscr"></div><div class="cshield'+((FRM[c.frame]||{}).img?' fr':'')+'">'+icf(c,128,true)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
       '<div class="csum"><span>Miembros<b>'+ms.length+'/'+C.CLAN_MAX+'</b></span><span>Puntos totales<b>'+pts(c.pts)+'</b></span><span>Puntos esta semana<b>'+pts(wsum)+'</b></span><span>Tu rango<b>'+ROLE[role]+'</b></span></div></div>';
   }
   function headAnim(){
@@ -8522,7 +8528,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     var h=headHtml(S.ms,S.w)+navRow();
     h+='<div class="edSec"><h3>Acceso al clan</h3><div class="edSt"><span>Ahora mismo el clan es <b>'+(c.open?'abierto: cualquiera puede entrar sin código':'cerrado: solo se entra con el código de invitación')+'</b>.</span><button class="btn alt sm" type="button" data-ca="open">'+(c.open?'Cambiar a cerrado':'Cambiar a abierto')+'</button></div></div>';
     h+='<div class="edSec"><h3>Icono del clan</h3><div class="cic" id="clIcons2">'+ICONS.map(function(n,i){return '<button type="button" data-ce="'+i+'" aria-pressed="'+(i===(c.icon|0))+'" aria-label="Icono">'+ic(i,32)+'</button>'}).join('')+'</div></div>';
-    h+='<div class="edSec"><h3>Marco del icono</h3><p class="lead">Los marcos se consiguen con la reputación del clan y con los puestos del ranking semanal.</p><div class="frGrid"><button type="button" data-cf=""'+(c.frame?'':' aria-pressed="true"')+'>'+ic(c.icon,40)+'Sin marco</button>'+Object.keys(FRM).map(function(id){var f=FRM[id],ok=frOk(id);return '<button type="button" data-cf="'+id+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(c.frame===id)+'"><span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,40)+'</span><span data-nt="1">'+esc(f.n)+'</span>'+(ok?'':'<span class="bnLk">🔒 '+frLock(id)+'</span>')+'</button>'}).join('')+'</div></div>';
+    h+='<div class="edSec"><h3>Marco del icono</h3><p class="lead">Los marcos se consiguen con la reputación del clan y con los puestos del ranking semanal.</p><div class="frGrid"><button type="button" data-cf=""'+(c.frame?'':' aria-pressed="true"')+'>'+ic(c.icon,40)+'Sin marco</button>'+Object.keys(FRM).map(function(id){var f=FRM[id],ok=frOk(id);return '<button type="button" data-cf="'+id+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(c.frame===id)+'">'+icf({icon:c.icon,frame:id},40)+'<span data-nt="1">'+esc(f.n)+'</span>'+(ok?'':'<span class="bnLk">🔒 '+frLock(id)+'</span>')+'</button>'}).join('')+'</div></div>';
     h+='<div class="edSec"><h3>Fondo del clan</h3><p class="lead">Los fondos de reputación se desbloquean al subir los puntos totales del clan (pestaña Reputación).</p><div class="bnGrid">'+BNN.map(function(b){var ok=bnOk(b[0]);return '<button type="button" data-cb="'+b[0]+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(b[0]===bid)+'"><img src="banners/mini_'+b[0]+'.webp" alt="">'+b[1]+(ok?'':'<span class="bnLk">🔒 '+bnLock(b[0])+'</span>')+'</button>'}).join('')+'</div></div>';
     body(h);headAnim();
   }
@@ -8531,6 +8537,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function rwBox(r,ok){
     var inner;
     if(r.t==='f')inner='<img class="bn" src="banners/mini_'+r.id+'.webp" alt="">';
+    else if(r.img)inner=icf({icon:D.clan.icon,frame:r.id},26);
     else inner='<div class="rpFr" style="--fc:'+r.c+'">'+ic(D.clan.icon,30)+'</div>';
     return '<div class="rpRw'+(ok?'':' lk')+'">'+inner+(ok?'':'<span class="rpLk">'+LOCK+'</span>')+'</div>';
   }
