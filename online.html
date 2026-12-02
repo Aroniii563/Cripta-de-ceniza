@@ -8278,7 +8278,8 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     {t:'m',id:'rm_onix',n:'Marco de Ónix',c:'#7a4fc0'},{t:'f',id:'clan_azteca'},
     {t:'m',id:'rm_esmeralda',n:'Marco de Esmeralda',c:'#3fb86a'},{t:'f',id:'clan_espana'},{t:'m',id:'rm_rubi',n:'Marco de Rubí',c:'#d8343f'},{t:'f',id:'clan_nordica'},
     {t:'m',id:'rm_zafiro',n:'Marco de Zafiro',c:'#3f72e0'},{t:'f',id:'clan_egipto'},{t:'m',id:'rm_diamante',n:'Marco de Diamante',c:'#bff3ff'},{t:'f',id:'clan_india'}];
-  var REP=REPD.map(function(r,i){r.p=50000*Math.pow(2,i);return r}),REPF={};
+  var REPP=[50000,100000,175000,275000,400000,550000,750000,1000000,1300000,1700000,2200000,2800000,3500000,4300000,5300000,6500000,8000000,10000000];
+  var REP=REPD.map(function(r,i){r.p=REPP[i];return r}),REPF={};
   REP.forEach(function(r){if(r.t==='f')REPF[r.id]=r.p});
   /* recompensas por quedar arriba en el ranking semanal de clanes (los marcos son provisionales hasta diseñarlos) */
   var TOPS=[[50,'clan_top50','rm_top50','Marco de la Brasa','#e0782c'],[25,'clan_top25','rm_top25','Marco de Plata Lunar','#a9c4ee'],[1,'clan_top1','rm_top1','Marco de la Llama Coronada','#ffd24a']];
