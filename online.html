@@ -8275,12 +8275,13 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
      Para añadir recompensas basta con añadir líneas aquí: {t:'m'|'f', id, n:nombre, c:color del marco} --- */
   var REPD=[{t:'m',id:'rm_hierro',n:'Marco de Hierro',c:'#8a8f98'},{t:'f',id:'clan_japon'},{t:'m',id:'rm_bronce',n:'Marco de Bronce',c:'#b8743a'},{t:'f',id:'clan_china'},
     {t:'m',id:'rm_plata',n:'Marco de Plata',c:'#cfd6e0'},{t:'f',id:'clan_grecia'},{t:'m',id:'rm_oro',n:'Marco de Oro',c:'#e4b93c'},{t:'f',id:'clan_roma'},
-    {t:'m',id:'rm_onix',n:'Marco de Ónix',c:'#7a4fc0'},{t:'f',id:'clan_azteca'}];
+    {t:'m',id:'rm_onix',n:'Marco de Ónix',c:'#7a4fc0'},{t:'f',id:'clan_azteca'},
+    {t:'m',id:'rm_esmeralda',n:'Marco de Esmeralda',c:'#3fb86a'},{t:'f',id:'clan_espana'},{t:'m',id:'rm_rubi',n:'Marco de Rubí',c:'#d8343f'},{t:'f',id:'clan_nordica'},
+    {t:'m',id:'rm_zafiro',n:'Marco de Zafiro',c:'#3f72e0'},{t:'f',id:'clan_egipto'},{t:'m',id:'rm_diamante',n:'Marco de Diamante',c:'#bff3ff'},{t:'f',id:'clan_india'}];
   var REP=REPD.map(function(r,i){r.p=50000*Math.pow(2,i);return r}),REPF={};
   REP.forEach(function(r){if(r.t==='f')REPF[r.id]=r.p});
   /* recompensas por quedar arriba en el ranking semanal de clanes (los marcos son provisionales hasta diseñarlos) */
-  var TOPS=[[50,'clan_top50','rm_top50','Marco de la Brasa','#e0782c'],[25,'clan_top25','rm_top25','Marco de Plata Lunar','#a9c4ee'],[10,'clan_espana','rm_top10','Marco del Alcázar','#3fb8a8'],[5,'clan_nordica','rm_top5','Marco del Fiordo Helado','#7fd4ff'],
-    [3,'clan_egipto','rm_top3','Marco del Sol Eterno','#f2c94c'],[2,'clan_india','rm_top2','Marco de Mármol','#f4a6c8'],[1,'clan_top1','rm_top1','Marco de la Llama Coronada','#ffd24a']];
+  var TOPS=[[50,'clan_top50','rm_top50','Marco de la Brasa','#e0782c'],[25,'clan_top25','rm_top25','Marco de Plata Lunar','#a9c4ee'],[1,'clan_top1','rm_top1','Marco de la Llama Coronada','#ffd24a']];
   function topTxt(q){return q===1?'Acaba una semana con tu clan en 1.º puesto':'Acaba una semana en el top '+q+' de clanes'}
   var OTH=TOPS.map(function(t){return {t:'f',id:t[1],q:t[0],r:topTxt(t[0])}}).concat(TOPS.map(function(t){return {t:'m',id:t[2],q:t[0],n:t[3],c:t[4],r:topTxt(t[0])}})),OTHF={};
   TOPS.forEach(function(t){if(!/^clan_top/.test(t[1]))OTHF[t[1]]=t[0]});
@@ -8349,7 +8350,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     '#pClan .rpN.nx .rpDia{border-color:var(--gold);animation:rpP 1.6s steps(2) infinite}@keyframes rpP{50%{box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #3a2d12,0 0 12px rgba(240,210,122,.6)}}'+
     '#pClan .rpCond{position:relative;z-index:1;min-width:120px;padding:6px 8px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;font-size:12px;color:var(--muted)}#pClan .rpN.done .rpCond{border-color:var(--gold);color:#f0d27a}'+
     '#pClan .rpOth{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px}#pClan .rpCard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;text-align:center;font-size:12px}#pClan .rpCard .rpRw{width:100%;max-width:190px;height:70px}#pClan .rpCard b{color:#d8c48a;font-weight:400}#pClan .rpCard.ok{border-color:var(--gold)}#pClan .rpCard span{color:var(--muted)}'+
-    '#pClan .btn.red{background:#8e1f27;border-color:#d8434d;color:#fff}#pClan .btn.red:hover{background:#b02832}'+
+    '#pClan .btn[aria-pressed="true"]:not(.red){border-image:none!important;border:2px solid #fff0b8!important;background:#c8a24f!important;color:#1a1206!important;text-shadow:none!important;box-shadow:0 0 0 2px #000!important}#pClan .btn.red{border-image:none!important;border:2px solid #e0505a!important;background:linear-gradient(180deg,#a8303a,#5e1812)!important;color:#fff!important;text-shadow:1px 1px 0 #000!important;box-shadow:0 0 0 2px #000!important}#pClan .btn.red:hover{background:linear-gradient(180deg,#c43c47,#7a1c24)!important}'+
     '#pClan .icf{display:inline-block;line-height:0;box-sizing:border-box;padding:2px;border:3px solid var(--fc);background:#0c1415;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 8px var(--fc);vertical-align:middle}#pClan .chead.cbn .cshield .icf{width:100%;padding:5px;border-width:6px}#pClan .icf img{display:block}'+
     '#pClan .frGrid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}#pClan .frGrid button{width:128px;padding:8px 6px;background:#0c1415;border:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;font-size:11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}#pClan .frGrid button[aria-pressed="true"]{border-color:var(--gold);background:var(--panel2)}#pClan .frGrid button.lk{opacity:.55;cursor:not-allowed}#pClan .frGrid .bnLk{color:#d8c48a}';
   document.head.appendChild(st2);
@@ -8488,12 +8489,16 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     ms.forEach(function(m){if(m.wk===wk)w+=m.wpts||0});
     return {ms:ms,w:w,wk:wk};
   }
+  function navRow(){
+    var l=D.me.role==='l';
+    return '<div class="crow">'+(l?'<button class="btn alt sm" type="button" data-cv="edit" aria-pressed="'+(view==='edit')+'">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep" aria-pressed="'+(view==='rep')+'">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
+  }
   function renderMine(){
     var c=D.clan,me=D.me,role=me.role,S=sums(),ms=S.ms,wk=S.wk;
     var h=headHtml(ms,S.w);
     if(D.code)h+='<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>';
     h+='<p class="lead">Recompensa semanal para todos los miembros que aporten al menos 100 puntos: 1.º 50.000 de oro · 2.º a 10.º 25.000 · 11.º a 50.º 12.500 · del 51.º en adelante 5.000. Se cobra al abrir el juego la semana siguiente.</p>';
-    h+='<div class="crow">'+(role==='l'?'<button class="btn alt sm" type="button" data-cv="edit">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
+    h+=navRow();
     h+='<div class="tscroll"><table class="stt"><tr><th>#</th><th class="cl">Jugador</th><th>Rango</th><th>Semana</th><th>Total</th><th></th></tr>';
     ms.forEach(function(m,i){
       var isMe=m.id===C.user.uid,act='';
@@ -8513,7 +8518,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   /* --- editar clan (solo el líder): abierto/cerrado, icono y fondo --- */
   function renderEdit(){
     var c=D.clan,S=sums(),bid=bnOk(c.banner)?c.banner:'clan_cripta';
-    var h=headHtml(S.ms,S.w);
+    var h=headHtml(S.ms,S.w)+navRow();
     h+='<div class="edSec"><h3>Acceso al clan</h3><div class="edSt"><span>Ahora mismo el clan es <b>'+(c.open?'abierto: cualquiera puede entrar sin código':'cerrado: solo se entra con el código de invitación')+'</b>.</span><button class="btn alt sm" type="button" data-ca="open">'+(c.open?'Cambiar a cerrado':'Cambiar a abierto')+'</button></div></div>';
     h+='<div class="edSec"><h3>Icono del clan</h3><div class="cic" id="clIcons2">'+ICONS.map(function(n,i){return '<button type="button" data-ce="'+i+'" aria-pressed="'+(i===(c.icon|0))+'" aria-label="Icono">'+ic(i,32)+'</button>'}).join('')+'</div></div>';
     h+='<div class="edSec"><h3>Marco del icono</h3><p class="lead">Los marcos se consiguen con la reputación del clan y con los puestos del ranking semanal.</p><div class="frGrid"><button type="button" data-cf=""'+(c.frame?'':' aria-pressed="true"')+'>'+ic(c.icon,40)+'Sin marco</button>'+Object.keys(FRM).map(function(id){var f=FRM[id],ok=frOk(id);return '<button type="button" data-cf="'+id+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(c.frame===id)+'"><span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,40)+'</span><span data-nt="1">'+esc(f.n)+'</span>'+(ok?'':'<span class="bnLk">🔒 '+frLock(id)+'</span>')+'</button>'}).join('')+'</div></div>';
@@ -8531,7 +8536,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function renderRep(){
     var cp=D.clan.pts|0,done=0;
     REP.forEach(function(r){if(cp>=r.p)done++});
-    var nx=REP[done],h='<div class="rpTop"><span>Puntos totales del clan<b>'+pts(cp)+'</b></span>'+(nx?'<span>Siguiente recompensa<b>'+pts(nx.p)+'</b></span>':'<span><b>¡Tu clan tiene todas las recompensas de reputación!</b></span>')+'</div>';
+    var nx=REP[done],h=navRow()+'<div class="rpTop"><span>Puntos totales del clan<b>'+pts(cp)+'</b></span>'+(nx?'<span>Siguiente recompensa<b>'+pts(nx.p)+'</b></span>':'<span><b>¡Tu clan tiene todas las recompensas de reputación!</b></span>')+'</div>';
     var prev=done?REP[done-1].p:0,pc=nx?Math.max(0,Math.min(100,(cp-prev)/(nx.p-prev)*100)):100;
     h+='<div class="rpBar"><i style="width:'+pc.toFixed(1)+'%"></i></div>';
     h+='<p class="lead">Cada nivel se consigue al aumentar los puntos totales del clan. Todos los miembros ganan puntos con sus partidas.</p>';
