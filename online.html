@@ -8498,12 +8498,11 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   }
   function navRow(){
     var l=D.me.role==='l';
-    return '<div class="crow"><button class="btn alt sm" type="button" data-cv="members" aria-pressed="'+(view==='members')+'">Clan</button>'+(l?'<button class="btn alt sm" type="button" data-cv="edit" aria-pressed="'+(view==='edit')+'">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep" aria-pressed="'+(view==='rep')+'">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
+    return (D.code?'<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>':'')+'<div class="crow"><button class="btn alt sm" type="button" data-cv="members" aria-pressed="'+(view==='members')+'">Clan</button>'+(l?'<button class="btn alt sm" type="button" data-cv="edit" aria-pressed="'+(view==='edit')+'">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep" aria-pressed="'+(view==='rep')+'">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
   }
   function renderMine(){
     var c=D.clan,me=D.me,role=me.role,S=sums(),ms=S.ms,wk=S.wk;
     var h=headHtml(ms,S.w);
-    if(D.code)h+='<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>';
     h+='<p class="lead">Recompensa semanal para todos los miembros que aporten al menos 100 puntos: 1.º 50.000 de oro · 2.º a 10.º 25.000 · 11.º a 50.º 12.500 · del 51.º en adelante 5.000. Se cobra al abrir el juego la semana siguiente.</p>';
     h+=navRow();
     body(h);headAnim();
