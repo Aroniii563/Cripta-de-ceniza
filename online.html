@@ -8279,12 +8279,20 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   var REP=REPD.map(function(r,i){r.p=50000*Math.pow(2,i);return r}),REPF={};
   REP.forEach(function(r){if(r.t==='f')REPF[r.id]=r.p});
   /* recompensas por quedar arriba en el ranking semanal de clanes (los marcos son provisionales hasta diseñarlos) */
-  var OTH=[{t:'f',id:'clan_top50',q:50,r:'Acaba una semana en el top 50 de clanes'},{t:'f',id:'clan_top25',q:25,r:'Acaba una semana en el top 25 de clanes'},{t:'f',id:'clan_top1',q:1,r:'Acaba una semana con tu clan en 1.º puesto'},
-    {t:'m',id:'rm_top50',q:50,n:'Marco de la Brasa',c:'#e0782c',r:'Acaba una semana en el top 50 de clanes'},{t:'m',id:'rm_top25',q:25,n:'Marco de Plata Lunar',c:'#a9c4ee',r:'Acaba una semana en el top 25 de clanes'},{t:'m',id:'rm_top1',q:1,n:'Marco de la Llama Coronada',c:'#ffd24a',r:'Acaba una semana con tu clan en 1.º puesto'}];
+  var TOPS=[[50,'clan_top50','rm_top50','Marco de la Brasa','#e0782c'],[25,'clan_top25','rm_top25','Marco de Plata Lunar','#a9c4ee'],[10,'clan_espana','rm_top10','Marco del Alcázar','#3fb8a8'],[5,'clan_nordica','rm_top5','Marco del Fiordo Helado','#7fd4ff'],
+    [3,'clan_egipto','rm_top3','Marco del Sol Eterno','#f2c94c'],[2,'clan_india','rm_top2','Marco de Mármol','#f4a6c8'],[1,'clan_top1','rm_top1','Marco de la Llama Coronada','#ffd24a']];
+  function topTxt(q){return q===1?'Acaba una semana con tu clan en 1.º puesto':'Acaba una semana en el top '+q+' de clanes'}
+  var OTH=TOPS.map(function(t){return {t:'f',id:t[1],q:t[0],r:topTxt(t[0])}}).concat(TOPS.map(function(t){return {t:'m',id:t[2],q:t[0],n:t[3],c:t[4],r:topTxt(t[0])}})),OTHF={};
+  TOPS.forEach(function(t){if(!/^clan_top/.test(t[1]))OTHF[t[1]]=t[0]});
+  var FRM={};REP.concat(OTH).forEach(function(r){if(r.t==='m')FRM[r.id]=r});
+  function frOk(id){var r=FRM[id];if(!r)return false;if(r.p)return ((D.clan&&D.clan.pts)|0)>=r.p;return !!window.TEST_BUILD||(meta.clanTopBest||99)<=r.q}
+  function frLock(id){var r=FRM[id];return r.p?'Reputación · '+pts(r.p)+' puntos':'Top de clanes'}
+  /* icono del clan con su marco (si tiene) */
+  function icf(c,px){var f=c&&FRM[c.frame];if(!f)return ic(c.icon,px);return '<span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,px)+'</span>'}
   function bnName(id){for(var i=0;i<BNN.length;i++)if(BNN[i][0]===id)return BNN[i][1];return id}
   function bnLock(id){
     if(REPF[id])return 'Reputación · '+pts(REPF[id])+' puntos';
-    if(/^clan_top/.test(id))return 'Top de clanes';
+    if(/^clan_top/.test(id)||OTHF[id])return 'Top de clanes';
     return 'Próximamente';
   }
   var LOCK='<svg class="rpLkI" viewBox="0 0 12 14" width="22" height="26" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#d8c48a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" fill="#d8c48a"/><rect x="5" y="9" width="2" height="3" fill="#0c1415"/></svg>';
@@ -8292,6 +8300,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(!id)return false;
     if(id==='clan_cripta')return true;
     if(REPF[id])return ((D.clan&&D.clan.pts)|0)>=REPF[id];
+    if(OTHF[id])return !!window.TEST_BUILD||(meta.clanTopBest||99)<=OTHF[id];
     if(/^clan_top/.test(id))return !!window.clanBanTiene&&window.clanBanTiene(id);
     return BNN.some(function(b){return b[0]===id})&&!!window.fondoClanTiene&&window.fondoClanTiene(id);
   }
@@ -8304,7 +8313,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function ge(id){return document.getElementById(id)}
   function pts(n){return String(n|0).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   function nt(s){return '<span data-nt="1">'+esc(s)+'</span>'}
-  function cname(c){return '<b data-nt="1">'+ic(c.icon,32)+' ['+esc(c.tag)+'] '+esc(c.name)+'</b>'}
+  function cname(c){return '<b data-nt="1">'+icf(c,32)+' ['+esc(c.tag)+'] '+esc(c.name)+'</b>'}
 
   /* --- pestaña en el menú y panel --- */
   var st=document.createElement('style');
@@ -8339,7 +8348,10 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     '#pClan .rpN.done .rpDia{border-color:var(--gold);background:linear-gradient(135deg,#6b4e1c,#2a1f0a);box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #b8862c,0 0 14px rgba(240,210,122,.45)}#pClan .rpN.done .rpDia b{color:#ffe9a8}'+
     '#pClan .rpN.nx .rpDia{border-color:var(--gold);animation:rpP 1.6s steps(2) infinite}@keyframes rpP{50%{box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #3a2d12,0 0 12px rgba(240,210,122,.6)}}'+
     '#pClan .rpCond{position:relative;z-index:1;min-width:120px;padding:6px 8px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;font-size:12px;color:var(--muted)}#pClan .rpN.done .rpCond{border-color:var(--gold);color:#f0d27a}'+
-    '#pClan .rpOth{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px}#pClan .rpCard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;text-align:center;font-size:12px}#pClan .rpCard .rpRw{width:100%;max-width:190px;height:70px}#pClan .rpCard b{color:#d8c48a;font-weight:400}#pClan .rpCard.ok{border-color:var(--gold)}#pClan .rpCard span{color:var(--muted)}';
+    '#pClan .rpOth{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px}#pClan .rpCard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#0c1415;border:2px solid #4a3a1c;box-shadow:0 0 0 1px #000;text-align:center;font-size:12px}#pClan .rpCard .rpRw{width:100%;max-width:190px;height:70px}#pClan .rpCard b{color:#d8c48a;font-weight:400}#pClan .rpCard.ok{border-color:var(--gold)}#pClan .rpCard span{color:var(--muted)}'+
+    '#pClan .btn.red{background:#8e1f27;border-color:#d8434d;color:#fff}#pClan .btn.red:hover{background:#b02832}'+
+    '#pClan .icf{display:inline-block;line-height:0;box-sizing:border-box;padding:2px;border:3px solid var(--fc);background:#0c1415;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 8px var(--fc);vertical-align:middle}#pClan .chead.cbn .cshield .icf{width:100%;padding:5px;border-width:6px}#pClan .icf img{display:block}'+
+    '#pClan .frGrid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}#pClan .frGrid button{width:128px;padding:8px 6px;background:#0c1415;border:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;font-size:11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}#pClan .frGrid button[aria-pressed="true"]{border-color:var(--gold);background:var(--panel2)}#pClan .frGrid button.lk{opacity:.55;cursor:not-allowed}#pClan .frGrid .bnLk{color:#d8c48a}';
   document.head.appendChild(st2);
   sec=document.createElement('section');sec.id='pClan';sec.hidden=true;
   sec.innerHTML='<h2>Clan</h2><p class="lead">Únete a un clan o crea el tuyo. Cada partida de más de 1 minuto suma puntos a tu clan según el tiempo que aguantes y tus bajas. Hay un ranking semanal (se reinicia cada lunes, hora UTC) y otro histórico.</p><div class="tabs" id="clTabs"></div><p class="mapmsg" id="clMsg" aria-live="polite"></p><div id="clBody"></div>';
@@ -8363,10 +8375,8 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function say(m,b){msg=m||'';bad=!!b;var el=ge('clMsg');if(el){el.textContent=msg;el.style.color=bad?'#e8786a':''}}
   function tabs(){
     var L=[['mine',D.me?'Mi clan':'Unirse o crear']];
-    if(D.me&&D.me.role==='l')L.push(['edit','Editar clan']);
-    if(D.me)L.push(['rep','Reputación']);
     L.push(['rank','Ranking de clanes']);
-    ge('clTabs').innerHTML=L.map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view)+'">'+a[1]+'</button>'}).join('');
+    ge('clTabs').innerHTML=L.map(function(a){return '<button class="tab" type="button" data-cv="'+a[0]+'" aria-pressed="'+(a[0]===view||(a[0]==='mine'&&(view==='edit'||view==='rep')))+'">'+a[1]+'</button>'}).join('');
   }
   function body(h){ge('clBody').innerHTML=h}
 
@@ -8465,7 +8475,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   /* --- mi clan --- */
   function headHtml(ms,wsum){
     var c=D.clan,me=D.me,role=me.role;
-    return '<div class="chead cbn" id="clHead"><div class="cscr"></div><div class="cshield">'+ic(c.icon,128)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
+    return '<div class="chead cbn" id="clHead"><div class="cscr"></div><div class="cshield">'+icf(c,128)+'</div><div class="ctxt"><b data-nt="1">['+esc(c.tag)+'] '+esc(c.name)+'</b><span>'+(c.open?'Abierto':'Solo con invitación')+'</span></div>'+
       '<div class="csum"><span>Miembros<b>'+ms.length+'/'+C.CLAN_MAX+'</b></span><span>Puntos totales<b>'+pts(c.pts)+'</b></span><span>Puntos esta semana<b>'+pts(wsum)+'</b></span><span>Tu rango<b>'+ROLE[role]+'</b></span></div></div>';
   }
   function headAnim(){
@@ -8483,7 +8493,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     var h=headHtml(ms,S.w);
     if(D.code)h+='<div class="crow"><span>Código de invitación</span><span class="ccode" data-nt="1">'+esc(D.code)+'</span><button class="btn alt sm" type="button" data-ca="copy">Copiar</button></div>';
     h+='<p class="lead">Recompensa semanal para todos los miembros que aporten al menos 100 puntos: 1.º 50.000 de oro · 2.º a 10.º 25.000 · 11.º a 50.º 12.500 · del 51.º en adelante 5.000. Se cobra al abrir el juego la semana siguiente.</p>';
-    h+='<div class="crow"><button class="btn alt sm" type="button" data-ca="leave" style="border-color:#b8363f">Salir del clan</button></div>';
+    h+='<div class="crow">'+(role==='l'?'<button class="btn alt sm" type="button" data-cv="edit">Editar clan</button>':'')+'<button class="btn alt sm" type="button" data-cv="rep">Reputación</button><button class="btn sm red" type="button" data-ca="leave">Salir del clan</button></div>';
     h+='<div class="tscroll"><table class="stt"><tr><th>#</th><th class="cl">Jugador</th><th>Rango</th><th>Semana</th><th>Total</th><th></th></tr>';
     ms.forEach(function(m,i){
       var isMe=m.id===C.user.uid,act='';
@@ -8506,6 +8516,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     var h=headHtml(S.ms,S.w);
     h+='<div class="edSec"><h3>Acceso al clan</h3><div class="edSt"><span>Ahora mismo el clan es <b>'+(c.open?'abierto: cualquiera puede entrar sin código':'cerrado: solo se entra con el código de invitación')+'</b>.</span><button class="btn alt sm" type="button" data-ca="open">'+(c.open?'Cambiar a cerrado':'Cambiar a abierto')+'</button></div></div>';
     h+='<div class="edSec"><h3>Icono del clan</h3><div class="cic" id="clIcons2">'+ICONS.map(function(n,i){return '<button type="button" data-ce="'+i+'" aria-pressed="'+(i===(c.icon|0))+'" aria-label="Icono">'+ic(i,32)+'</button>'}).join('')+'</div></div>';
+    h+='<div class="edSec"><h3>Marco del icono</h3><p class="lead">Los marcos se consiguen con la reputación del clan y con los puestos del ranking semanal.</p><div class="frGrid"><button type="button" data-cf=""'+(c.frame?'':' aria-pressed="true"')+'>'+ic(c.icon,40)+'Sin marco</button>'+Object.keys(FRM).map(function(id){var f=FRM[id],ok=frOk(id);return '<button type="button" data-cf="'+id+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(c.frame===id)+'"><span class="icf" style="--fc:'+f.c+'">'+ic(c.icon,40)+'</span><span data-nt="1">'+esc(f.n)+'</span>'+(ok?'':'<span class="bnLk">🔒 '+frLock(id)+'</span>')+'</button>'}).join('')+'</div></div>';
     h+='<div class="edSec"><h3>Fondo del clan</h3><p class="lead">Los fondos de reputación se desbloquean al subir los puntos totales del clan (pestaña Reputación).</p><div class="bnGrid">'+BNN.map(function(b){var ok=bnOk(b[0]);return '<button type="button" data-cb="'+b[0]+'"'+(ok?'':' class="lk" aria-disabled="true"')+' aria-pressed="'+(b[0]===bid)+'"><img src="banners/mini_'+b[0]+'.webp" alt="">'+b[1]+(ok?'':'<span class="bnLk">🔒 '+bnLock(b[0])+'</span>')+'</button>'}).join('')+'</div></div>';
     body(h);headAnim();
   }
@@ -8566,14 +8577,15 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
     if(e.target.closest('#clJoinCode')){doJoinCode();return}
     if(e.target.closest('#clFindGo')){doFind();return}
     if(e.target.closest('#clCreate')){doCreate();return}
-    if((t=e.target.closest('[data-ce]'))){var ni=+t.getAttribute('data-ce');run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:ni,banner:D.clan.banner||''})},'Icono del clan cambiado.');return}
-    if((t=e.target.closest('[data-cb]'))){var bi=t.getAttribute('data-cb');if(!bnOk(bi))return;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:D.clan.icon|0,banner:bi})},'Banner del clan cambiado.');return}
+    if((t=e.target.closest('[data-ce]'))){var ni=+t.getAttribute('data-ce');run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:ni,banner:D.clan.banner||'',frame:D.clan.frame||''})},'Icono del clan cambiado.');return}
+    if((t=e.target.closest('[data-cf]'))){var fi=t.getAttribute('data-cf');if(fi&&!frOk(fi))return;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:D.clan.icon|0,banner:D.clan.banner||'',frame:fi})},'Marco del clan cambiado.');return}
+    if((t=e.target.closest('[data-cb]'))){var bi=t.getAttribute('data-cb');if(!bnOk(bi))return;run(function(){return C.setClan(D.me.clan,{open:!!D.clan.open,icon:D.clan.icon|0,banner:bi,frame:D.clan.frame||''})},'Banner del clan cambiado.');return}
     if((t=e.target.closest('[data-ci]'))){form.icon=+t.getAttribute('data-ci');form.name=ge('clName').value;form.tag=ge('clTag').value;form.open=ge('clOpen').checked;renderNo();return}
     if((t=e.target.closest('[data-cj]'))){var id=t.getAttribute('data-cj');run(function(){return C.joinClan(id)},'¡Te has unido al clan!');return}
     if((t=e.target.closest('[data-ca]'))){
       var a=t.getAttribute('data-ca'),u=t.getAttribute('data-u');
       if(a==='copy'){try{navigator.clipboard.writeText(D.code);say('Código copiado.')}catch(x){say(D.code)}}
-      else if(a==='open')run(function(){return C.setClan(D.me.clan,{open:!D.clan.open,icon:D.clan.icon|0,banner:D.clan.banner||''})},'Ajuste guardado.');
+      else if(a==='open')run(function(){return C.setClan(D.me.clan,{open:!D.clan.open,icon:D.clan.icon|0,banner:D.clan.banner||'',frame:D.clan.frame||''})},'Ajuste guardado.');
       else if(a==='leave')confirmDo('¿Salir del clan? Tus puntos aportados se quedarán en el clan.',function(){return C.leaveClan()},'Has salido del clan.');
       else if(a==='kick')confirmDo('¿Expulsar a este jugador del clan?',function(){return C.kick(u)},'Jugador expulsado.');
       else if(a==='up')run(function(){return C.setRole(u,'o')},'Jugador ascendido a oficial.');
@@ -8665,7 +8677,7 @@ var LOCAL_CLAN=true;
   function members(id){return S.mem.filter(function(m){return m.clan===id})}
   function count(c){return c.count!=null?c.count:members(c.id).length}
   function wsum(c){if(c.wk!=null&&!members(c.id).length)return c.wk;var w=week(),t=0;members(c.id).forEach(function(m){if(m.wk===w)t+=m.wpts||0});return t}
-  function pub(c){return {id:c.id,name:c.name,tag:c.tag,icon:c.icon|0,banner:c.banner||'',open:!!c.open,count:count(c),pts:c.pts|0}}
+  function pub(c){return {id:c.id,name:c.name,tag:c.tag,icon:c.icon|0,banner:c.banner||'',frame:c.frame||'',open:!!c.open,count:count(c),pts:c.pts|0}}
   function ok(v){return Promise.resolve(v)}
   function no(code){return Promise.reject({message:code})}
   function pubM(m){return {id:m.id==='ME'?uid():m.id,nick:m.id==='ME'?nick():m.nick,role:m.role,pts:m.pts|0,wk:m.wk,wpts:m.wpts|0}}
@@ -8726,7 +8738,7 @@ var LOCAL_CLAN=true;
     },
     setClan:function(id,o){
       var m=me(),c=clanOf(id);if(!m||!c||m.role!=='l'||m.clan!==id)return no('forbidden');
-      c.open=!!o.open;c.icon=o.icon|0;if(o.banner!==undefined)c.banner=String(o.banner||'');save();return ok(true);
+      c.open=!!o.open;c.icon=o.icon|0;if(o.banner!==undefined)c.banner=String(o.banner||'');if(o.frame!==undefined)c.frame=String(o.frame||'');save();return ok(true);
     },
     contribute:function(p){
       var m=me(),c=myClan();if(!m||!c)return ok(false);
