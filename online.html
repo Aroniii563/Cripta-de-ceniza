@@ -10525,11 +10525,12 @@ var EV_LANZ = {inicio: '2026-11-13T17:30:00Z', fin: '2026-11-27T17:30:00Z'};   /
     '#shopEv .evh{font-family:var(--display,inherit);font-size:34px;line-height:1.1;margin:0 0 8px;color:#ffe3a0;text-shadow:0 2px 0 #1a0c10,0 0 22px #ff9a3a88}' +
     '#shopEv .evl{display:inline-block;max-width:560px;margin:0;padding:6px 10px;background:rgba(16,8,22,.62);color:#f1e6d2;text-shadow:0 1px 3px #000,0 0 12px #000}' +
     '#shopEv .evsp{flex:1;min-height:90px}' +
-    '#shopEv .evk{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;max-width:560px;width:100%;margin:0 auto;padding:14px;background:rgba(16,8,22,.82);border:2px solid #c9a85a;box-shadow:0 0 0 3px #140a1c,0 0 34px -6px #ffb04a}' +
-    '#shopEv .evk img{width:150px;height:84px;object-fit:cover;image-rendering:pixelated;border:1px solid #6b5230}' +
-    '#shopEv .evk .nm{display:block;font-weight:700;color:#ffe3a0}#shopEv .evk .pr{display:block;margin:2px 0 8px;color:#7fe08a;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px}' +
-    '#shopEv .evk .st{display:block;color:#cfc2aa;font-size:13px}' +
-    '@media(max-width:560px){#shopEv .evk{grid-template-columns:1fr}#shopEv .evk img{width:100%;height:auto;aspect-ratio:16/9}#shopEv .evh{font-size:26px}}';
+    '#shopEv .evk{display:flex;flex-direction:column;gap:12px;width:100%;padding:14px;background:rgba(16,8,22,.86);border:2px solid #c9a85a;box-shadow:0 0 0 3px #140a1c,0 0 34px -8px #ff9a3a}' +
+    '#shopEv .evk img{width:100%;flex:1;min-height:240px;object-fit:cover;image-rendering:pixelated;border:1px solid #6b5230}' +
+    '#shopEv .evk .ek{display:block;color:#c9a85a;font-size:12px;letter-spacing:.14em;text-transform:uppercase}' +
+    '#shopEv .evk .nm{display:block;font-weight:700;font-size:22px;color:#ffe3a0;font-family:var(--display,inherit)}#shopEv .evk .pr{display:block;margin:2px 0 8px;color:#7fe08a;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px}' +
+    '#shopEv .evk .st{display:block;color:#cfc2aa;font-size:13px}#shopEv .evk .ed{display:block;margin:6px 0 10px;color:#e6dac4;font-size:14px;line-height:1.4}' +
+    '@media(max-width:700px){#shopEv .evk img{min-height:150px}}'
   document.head.appendChild(css);
 
   var bar = document.createElement('div'); bar.className = 'tabs'; bar.id = 'shopMode';
@@ -10550,8 +10551,7 @@ var EV_LANZ = {inicio: '2026-11-13T17:30:00Z', fin: '2026-11-27T17:30:00Z'};   /
     var s = estado();
     var ac = s === 'ok' ? '<button class="btn buy" type="button" data-evc="1">' + T('claim') + '</button>' :
       '<span class="st">' + (s === 'own' ? T('own') : s === 'over' ? T('over') : T('soon') + (EV_LANZ.inicio ? ' · ' + new Date(EV_LANZ.inicio).toLocaleString([], {timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + ' (' + {es:'hora peninsular',en:'mainland Spain time',pt:'hora da Espanha continental',fr:"heure de l'Espagne continentale",ru:'время материковой Испании',ja:'スペイン本土時間'}[(typeof LANG !== 'undefined' && LANG) || 'es'] + ')' : '')) + '</span>';
-    ev.innerHTML = '<div class="evc"><h2 class="evh">' + T('tit') + '</h2><p class="evl">' + T('lead') + '</p></div><div class="evsp"></div>' +
-      '<div class="evc evk"><img src="fondos/tienda_lanzamiento.webp" alt=""><div><span class="nm">' + T('item') + '</span><span class="pr">' + T('free') + '</span>' + ac + '</div></div>';
+    ev.innerHTML = '<div class="evc evk"><img src="fondos/tienda_lanzamiento.webp" alt=""><div><span class="ek">' + T('tit') + '</span><span class="nm">' + T('item') + '</span><span class="pr">' + T('free') + '</span><span class="ed">' + T('lead') + '</span>' + ac + '</div></div>';
     if (fondo && fondo.canvas && fondo.canvas.parentNode !== ev) ev.insertBefore(fondo.canvas, ev.firstChild);
   }
   function modoBar() {
@@ -18254,7 +18254,7 @@ cofLoad();
 var _cofLM=loadMapAssets;
 loadMapAssets=function(mi){var had=(loadedEnemyMap===mi);_cofLM(mi);if(!had)cofLoad()};
 ATK_DUR.mimic=.6;
-function cofOn(){return !TW.on&&!WK.on&&!(typeof ON!=='undefined'&&ON.on&&!ON.host)}
+function cofOn(){return !TW.on&&!WK.on&&!(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&!(typeof ON!=='undefined'&&ON.on&&!ON.host)}
 var cofId=0;
 function cofHp(){
   /* misma vida que el goblin del tesoro */
@@ -18458,7 +18458,7 @@ render=function(){
    ========================================================================== */
 var ALT_CFG={first:25,min:95,max:125,life:120,openR:1.6,dur:50,xp:1.6,gold:[400,700],lv:3};
 var altars=[],altNext=-1,altId=0,altCurse=null,altLast='';
-function altOn(){return RUNINF&&!TW.on&&!WK.on&&t>=1200&&!(typeof ON!=='undefined'&&ON.on)}
+function altOn(){return RUNINF&&!TW.on&&!WK.on&&!(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&t>=1200&&!(typeof ON!=='undefined'&&ON.on)}
 var ALT_CURSES=[
   {id:'explo',n:'Maldición de pólvora',d:'Los enemigos explotan al morir: no te acerques'},
   {id:'dark',n:'Maldición de tinieblas',d:'Casi no ves lo que te rodea'},
@@ -34895,10 +34895,10 @@ setTimeout(function () {
    Ajustes: objeto NAVR.cfg. Pruebas: navidadModo(clase), navidadCaramelos(n), navidadRonda(n).
    ========================================================================== */
 var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp: 0, carm: 0, carmTot: 0, carmMul: 1, carmFlat: 0, go: false, fin: false, listo: false,
-  cfg: {rondas: 9, base: 12, porRonda: 6, simult: function (n) { return 8 + n * 2; },
+  cfg: {rondas: 9, total: 10, dur: 60, simult: function (n) { return 8 + n * 3; },
         tocho: function (n) { return n < 3 ? 0 : Math.min(.3, .06 + .03 * (n - 3)); },
         hpRonda: .16, dmgRonda: .07, carmG: [1, 3], carmT: [6, 10], bonusRonda: 15, bonusSanta: 200, curaRonda: .25,
-        precio: {skin: 1500, ataque: 600, fondo: 2000}, fondoId: 'navidad_biblioteca'}};
+        precio: {skin: 3000, ataque: 1200, fondo: 4000}, fondoId: 'navidad_biblioteca'}};
 (function () {
   var C = NAVR.cfg;
   function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -34924,12 +34924,12 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     '#nvHud b{color:#fff}#nvHud .nc{color:#ff8fb1}#nvHud[hidden]{display:none}';
   document.head.appendChild(st);
   var hudT = 0;
+  function mmss(x) { x = Math.max(0, Math.ceil(x)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
   function pintaHud() {
     var ok = NAVR.on && state === 'play';
     hud.hidden = !ok; if (!ok) return;
-    var alive = enemies.filter(function (e) { return e.nv && !e.dead; }).length, left = (NAVR.quota - NAVR.spawned) + alive;
-    var l1 = NAVR.fase === 'santa' ? trx('Jefe: Santa Claus') : trx('Ronda') + ' <b>' + NAVR.ronda + '</b>/' + C.rondas;
-    var l2 = NAVR.fase === 'ronda' ? trx('Goblins') + ' <b>' + left + '</b> · ' : '';
+    var l1 = NAVR.fase === 'santa' ? trx('Ronda') + ' <b>' + C.total + '</b>/' + C.total : trx('Ronda') + ' <b>' + Math.max(1, NAVR.ronda) + '</b>/' + C.total;
+    var l2 = NAVR.fase === 'ronda' ? '<b>' + mmss(NAVR.t) + '</b><br>' : '';
     hud.innerHTML = l1 + '<br>' + l2 + '<span class="nc">' + trx('Caramelos') + ' <b>' + (NAVR.carm + 0) + '</b></span>';
   }
 
@@ -34966,9 +34966,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
 
   /* ---------- rondas ---------- */
   function empieza(n) {
-    NAVR.ronda = n; NAVR.fase = 'ronda'; NAVR.spawned = 0; NAVR.sp = .8;
-    NAVR.quota = Math.max(4, Math.round((C.base + C.porRonda * n) * (REGALOS.mod.cantidad || 1)));
-    try { toast(trx('Ronda') + ' ' + n + '/' + C.rondas); } catch (e) {}
+    NAVR.ronda = n; NAVR.fase = 'ronda'; NAVR.t = C.dur; NAVR.sp = .6;
+    try { toast(trx('Ronda') + ' ' + n + '/' + C.total); } catch (e) {}
   }
   function spawnGob() {
     var n = NAVR.ronda, n0 = enemies.length, m = REGALOS.mod, c0 = m.cantidad;
@@ -34976,18 +34975,18 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     try { spawnEnemy(); } finally { NAVR.go = false; m.cantidad = c0; }
     for (var i = n0; i < enemies.length; i++) {
       var e = enemies[i], big = Math.random() < C.tocho(n), def = ETYPES[big ? 'brute' : 'zombie'], k = 1 + C.hpRonda * (n - 1);
-      e.nv = 1; e.elite = false; e._rg = 0; e.flash = 0;
+      e.xm = 1; e.elite = false; e._rg = 0; e.flash = 0;
       e.type = big ? 'brute' : 'zombie'; e.sprk = big ? 'goblin_grande' : 'goblin_navidad';
       e.r = big ? def.r * 1.15 : .3; e.h = big ? def.h * 1.25 : 26; e.speed = def.speed * (big ? 1 : 1.1);
       e.hf = (big ? HPF.brute * 1.6 : HPF.zombie) * k; e.hp = e.maxHp = enemyHp(e.hf);
       e.dmg = def.dmg * (1 + C.dmgRonda * (n - 1)) * (big ? 1 : 1.1); e.xp = def.xp;
-      e.big = big;
+      e.xmBig = big;
       try { REGALOS.aplicarA(e); } catch (er) {}
     }
-    NAVR.spawned += Math.max(1, enemies.length - n0);
   }
   function finRonda() {
     NAVR.fase = 'fin';
+    enemies.forEach(function (e) { if (e.xm && !e.dead) { e._xc = 1; e.dead = true; try { burst(e.x, e.y, '#ffffff', 8); } catch (er) {} } });
     NAVR.carm += C.bonusRonda * NAVR.ronda; commit();
     try { toast(trx('Ronda superada') + ' · +' + (C.bonusRonda * NAVR.ronda) + ' ' + trx('Caramelos')); } catch (e) {}
     PL.forEach(function (q) { if (q && !q.dead) q.hp = Math.min(q.maxHp, q.hp + q.maxHp * C.curaRonda); });
@@ -34999,7 +34998,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     }});
   }
   function santa() {
-    NAVR.fase = 'santa'; NAVR.ronda = C.rondas + 1;
+    NAVR.fase = 'santa'; NAVR.ronda = C.total;
     try { nextBoss = 1e9; } catch (e) {}
     var c = cx(), ok = false;
     try { toast(trx('¡Santa Claus!')); ok = santaSpawn(c - 3, c - 3); } catch (e) { ok = false; }
@@ -35007,15 +35006,14 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   function tick(dt) {
     hudT -= dt; if (hudT <= 0) { hudT = .25; pintaHud(); }
     if (NAVR.fase !== 'ronda') return;
+    NAVR.t -= dt;
+    if (NAVR.t <= 0) { finRonda(); return; }
     NAVR.sp -= dt;
-    var alive = 0, i;
-    for (i = 0; i < enemies.length; i++) if (enemies[i].nv && !enemies[i].dead) alive++;
-    if (NAVR.sp <= 0 && NAVR.spawned < NAVR.quota) {
-      NAVR.sp = .3;
-      var lim = C.simult(NAVR.ronda), g = 0;
-      while (NAVR.spawned < NAVR.quota && alive < lim && g < 3) { var a0 = enemies.length; spawnGob(); alive += Math.max(0, enemies.length - a0); g++; if (enemies.length === a0) break; }
-    }
-    if (NAVR.spawned >= NAVR.quota && alive === 0) finRonda();
+    if (NAVR.sp > 0) return;
+    NAVR.sp = .3;
+    var alive = 0, i, lim = Math.round(C.simult(NAVR.ronda) * (REGALOS.mod.cantidad || 1)), g = 0;
+    for (i = 0; i < enemies.length; i++) if (enemies[i].xm && !enemies[i].dead) alive++;
+    while (alive < lim && g < 3) { var a0 = enemies.length; spawnGob(); if (enemies.length === a0) break; alive++; g++; }
   }
   var upd0 = update; update = function (dt) { var r = upd0.apply(this, arguments); if (NAVR.on && state === 'play' && NAVR.listo) { try { tick(dt); } catch (e) { try { softErr('navidad', e); } catch (e2) {} } } return r; };
 
@@ -35026,9 +35024,9 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   killEnemy = function (e) {
     var r = ke0.apply(this, arguments);
     try {
-      if (NAVR.on && e && e.nv && !e._cd) {
-        e._cd = 1;
-        var g = e.big ? C.carmT : C.carmG, n = Math.max(1, Math.round(rint(g[0], g[1]) * NAVR.carmMul + NAVR.carmFlat));
+      if (NAVR.on && e && e.xm && !e._xc) {
+        e._xc = 1;
+        var g = e.xmBig ? C.carmT : C.carmG, n = Math.max(1, Math.round(rint(g[0], g[1]) * NAVR.carmMul + NAVR.carmFlat));
         NAVR.carm += n; addText(e.x, e.y - .5, '+' + n, '#ff8fb1', 14); burst(e.x, e.y, Math.random() < .5 ? '#ff5a7a' : '#ffffff', 5);
       }
     } catch (er) {}
@@ -35068,7 +35066,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   }
   var die0 = die;
   die = function () {
-    var on = NAVR.on, n = NAVR.carm, ron = Math.min(NAVR.ronda, C.rondas + 1), r = die0.apply(this, arguments);
+    var on = NAVR.on, n = NAVR.carm, ron = Math.min(NAVR.ronda, C.total), r = die0.apply(this, arguments);
     if (on) { commit(); try { resumen(n); $('deadSub').textContent += ' ' + trx('Ronda alcanzada') + ': ' + ron + '.'; } catch (e) {} }
     return r;
   };
@@ -35102,8 +35100,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     c.type = 'button'; c.className = 'mdcard mc'; c.setAttribute('data-md', 'navidad'); c.style.setProperty('--ac', '255,120,120');
     c.innerHTML = '<span class="mc-art"><img class="mc-bg" alt="" src="' + src + '"><img class="mc-emb" alt="" src="' + src + '" style="image-rendering:pixelated"></span>' +
       '<span class="mc-body"><span class="mc-kick">' + trx('Evento') + '</span><span class="nm">' + trx('Navidad') + '</span>' +
-      '<p>' + trx('Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.') + '</p>' +
-      '<span class="mc-chips"><i>' + trx('9 rondas') + '</i><i>' + trx('Regalos entre rondas') + '</i><i>' + trx('Jefe: Santa Claus') + '</i></span>' +
+      '<p>' + trx('Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.') + '</p>' +
+      '<span class="mc-chips"><i>' + trx('10 rondas') + '</i><i>' + trx('Regalos entre rondas') + '</i></span>' +
       '<span class="mc-cta">' + trx('Elegir personaje') + ARROW + '</span></span>';
     b.insertBefore(c, b.children[2] || null);
   }
@@ -35124,8 +35122,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       if (twMode === 'navidad' && disp() && !online()) {
         var h1 = document.querySelector('#mapOv h1'); if (h1) h1.textContent = trx('Navidad');
         $('mapGrid').innerHTML = '<div class="mapc navmapa"><img class="ic" alt="" style="image-rendering:pixelated" src="' + NAVMAPA.SRC.retrato + '">' +
-          '<div class="mi"><span class="nm">' + trx('Valle de Nochebuena') + '</span><span class="ef navtag">' + trx('9 rondas') + ' · ' + trx('Jefe: Santa Claus') + '</span>' +
-          '<span class="ef">' + trx('Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.') + '</span></div>' +
+          '<div class="mi"><span class="nm">' + trx('Valle de Nochebuena') + '</span><span class="ef navtag">' + trx('10 rondas') + '</span>' +
+          '<span class="ef">' + trx('Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.') + '</span></div>' +
           '<div class="mact"><button class="btn" type="button" data-nvplay="1">' + trx('Jugar') + '</button></div></div>';
       }
     } catch (e) {}
@@ -35146,12 +35144,13 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   window.navidadRonda = function (n) {
     if (!NAVR.on) return 'Entra antes en el modo (navidadModo())';
     try { REGALOS.cancelar(); } catch (e) {}
-    enemies.forEach(function (e) { if (e.nv) e.dead = true; });
-    enemies = enemies.filter(function (e) { return !e.nv; });
+    enemies.forEach(function (e) { if (e.xm) e.dead = true; });
+    enemies = enemies.filter(function (e) { return !e.xm; });
     if (n > C.rondas) { plaza(); santa(); } else empieza(n);
     return 'Ronda ' + n;
   };
   NAVR.regalos = regalos; NAVR.empieza = empieza; NAVR.finRonda = finRonda;
+  NAVR.dbg = function () { return enemies; }; window.NAVR = NAVR;
 })();
 
 /* ==========================================================================
@@ -35173,12 +35172,13 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
 
   var css = document.createElement('style');
   css.textContent =
-    '#shopEv .evrow{position:relative;z-index:1;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:stretch}' +
-    '#shopEv .evrow>.evk{margin:0;flex:1 1 360px;max-width:560px}' +
-    '#shopEv .nvcard{cursor:pointer;display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;flex:1 1 360px;max-width:560px;padding:14px;background:rgba(16,8,22,.82);border:2px solid #e07a7a;box-shadow:0 0 0 3px #140a1c,0 0 34px -6px #ff5a5a;text-align:left;color:#f1e6d2;font:inherit}' +
-    '#shopEv .nvcard img{width:150px;height:84px;object-fit:cover;image-rendering:pixelated;border:1px solid #7a3b3b}' +
-    '#shopEv .nvcard .nm{display:block;font-weight:700;color:#ffd0d0}#shopEv .nvcard .pr{display:block;margin:2px 0 8px;color:#ff9a9a;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px}' +
-    '#shopEv .nvcard .st{display:block;color:#cfc2aa;font-size:13px}' +
+    '#shopEv .evrow{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;align-items:stretch}' +
+    '@media(max-width:700px){#shopEv .evrow{grid-template-columns:1fr}}' +
+    '#shopEv .nvcard{cursor:pointer;display:flex;flex-direction:column;gap:12px;width:100%;padding:14px;background:rgba(16,8,22,.86);border:2px solid #e07a7a;box-shadow:0 0 0 3px #140a1c,0 0 34px -8px #ff5a5a;text-align:left;color:#f1e6d2;font:inherit}' +
+    '#shopEv .nvcard img{width:100%;flex:1;min-height:240px;object-fit:cover;image-rendering:pixelated;border:1px solid #7a3b3b}' +
+    '#shopEv .nvcard .ek{display:block;color:#ff9a9a;font-size:12px;letter-spacing:.14em;text-transform:uppercase}' +
+    '#shopEv .nvcard .nm{display:block;font-weight:700;font-size:22px;color:#ffd0d0;font-family:var(--display,inherit)}#shopEv .nvcard .pr{display:block;margin:2px 0 8px;color:#ff9a9a;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px}' +
+    '#shopEv .nvcard .st{display:block;color:#cfc2aa;font-size:13px}#shopEv .nvcard .ed{display:block;margin:6px 0 10px;color:#e6dac4;font-size:14px;line-height:1.4}#shopEv .nvcard .btn{align-self:flex-start}' +
     '#shopEv.nvOpen>.evc:not(#nvEv),#shopEv.nvOpen>.evsp,#shopEv.nvOpen>.evrow{display:none}' +
     '#nvEv{position:relative;z-index:1;display:block;width:100%;max-width:1180px;margin:0 auto}' +
     '#nvEv .nvh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}' +
@@ -35202,12 +35202,12 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   function itemSkin(s) {
     var own = tieneSkin(s.id), eq = (meta.skinSel || {})[s.cls] === s.id, d = SKIN_SRC[s.id];
     var im = d && d.atlas ? '<img alt="" src="' + d.atlas + '">' : '';
-    var acc = own ? (eq ? btn('sq:' + s.id, trx('Quitar'), 'alt') : btn('se:' + s.id, trx('Equipar'))) : btn('sb:' + s.id, trx('Comprar'), '', carmN() < C.precio.skin);
+    var acc = own ? '<span class="cl" style="color:#9fe0a8">' + esc(trx('Conseguido')) + '</span>' : btn('sb:' + s.id, trx('Comprar'), '', carmN() < C.precio.skin);
     return '<div class="nvi' + (eq ? ' eq' : own ? ' own' : '') + '"><div class="im">' + im + '</div><span class="nm">' + esc(trx(s.nombre)) + '</span><span class="cl">' + esc(nomClase(s.cls)) + '</span>' + (own ? '' : precioTxt(C.precio.skin)) + acc + '</div>';
   }
   function itemAtk(id) {
     var k = ATKSKINS.lista[id], own = tieneAtk(id), eq = ATKSKINS.equipada(k.cls) === id && own;
-    var acc = own ? (eq ? btn('aq:' + id, trx('Quitar'), 'alt') : btn('ae:' + id, trx('Equipar'))) : btn('ab:' + id, trx('Comprar'), '', carmN() < C.precio.ataque);
+    var acc = own ? '<span class="cl" style="color:#9fe0a8">' + esc(trx('Conseguido')) + '</span>' : btn('ab:' + id, trx('Comprar'), '', carmN() < C.precio.ataque);
     return '<div class="nvi' + (eq ? ' eq' : own ? ' own' : '') + '"><div class="im"><img alt="" src="' + k.icono + '"></div><span class="nm">' + esc(ATKSKINS.nombre(id)) + '</span><span class="cl">' + esc(nomClase(k.cls)) + '</span>' + (own ? '' : precioTxt(C.precio.ataque)) + acc + '</div>';
   }
   function panel() {
@@ -35234,7 +35234,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       var row = document.createElement('div'); row.className = 'evrow'; k.parentNode.insertBefore(row, k); row.appendChild(k);
       var c = document.createElement('button'); c.type = 'button'; c.className = 'nvcard'; c.setAttribute('data-nvopen', '1');
       var vis = (typeof NAVR_disp === 'function' && NAVR_disp());
-      c.innerHTML = '<img alt="" src="fondos/menu_navidad_completo.webp"><div><span class="nm">' + esc(trx('Evento de Navidad')) + '</span><span class="pr">' + esc(vis ? trx('Evento') : trx('Evento finalizado')) + '</span><span class="st">' + esc(trx('Skins de personaje')) + ' · ' + esc(trx('Skins de ataque')) + ' · ' + esc(trx('Fondo de menú')) + '</span></div>';
+      c.innerHTML = '<img alt="" src="fondos/menu_navidad_completo.webp"><div><span class="ek">' + esc(trx('Evento')) + '</span><span class="nm">' + esc(trx('Evento de Navidad')) + '</span><span class="pr">' + esc(vis ? trx('Evento') : trx('Evento finalizado')) + '</span><span class="ed">' + esc(trx('Skins de personaje')) + ' · ' + esc(trx('Skins de ataque')) + ' · ' + esc(trx('Fondo de menú')) + '</span><span class="btn buy">' + esc(trx('Ver recompensas')) + '</span></div>';
       row.appendChild(c);
     }
     if (abierto && !document.getElementById('nvEv')) pinta();
@@ -35264,59 +35264,96 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   try { aumenta(); } catch (e) {}
 })();
 
+/* ---------- Aspectos: skins de ataque de Navidad (se equipan aquí; se compran en Tienda → Eventos) ---------- */
+(function () {
+  function trx(s) { try { return tr(s); } catch (e) { return s; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function tiene(id) { return (meta.atkSkins || []).indexOf(id) >= 0; }
+  var css = document.createElement('style');
+  css.textContent = '#skinList .skc.xmatk .por{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 55%,rgba(255,110,110,.2),transparent 65%)}#skinList .skc.xmatk .por img{max-width:96px;max-height:96px;image-rendering:pixelated}#skinList .skc.xmatk .nm{color:#ffd0d0}';
+  document.head.appendChild(css);
+  var b0 = buildSkins;
+  buildSkins = function () {
+    var r = b0.apply(this, arguments);
+    try {
+      var L = ATKSKINS.deClase(skinCls), list = document.getElementById('skinList'); if (!L || !L.length || !list) return r;
+      var eqId = ATKSKINS.equipada(skinCls), mark = document.getElementById('skAtkMark');
+      if (eqId && mark) {   /* el estilo «original» ya no es el equipado */
+        for (var n = mark.nextElementSibling; n; n = n.nextElementSibling) if (n.classList.contains('skc') && n.classList.contains('on')) {
+          n.classList.remove('on'); var bt = n.querySelector('button[data-atk-e]'); if (bt) { bt.disabled = false; bt.classList.remove('alt'); bt.textContent = trx('Equipar'); }
+        }
+      }
+      list.insertAdjacentHTML('beforeend', L.map(function (id) {
+        var k = ATKSKINS.lista[id], own = tiene(id), on = own && eqId === id;
+        return '<div class="skc xmatk' + (on ? ' on' : '') + '"><div class="por"><img alt="" src="' + k.icono + '"></div><span class="nm">' + esc(ATKSKINS.nombre(id)) + '</span><span class="ef atkd">' + esc(ATKSKINS.desc(id)) + '</span>' +
+          (own ? '<button class="btn' + (on ? ' alt' : '') + '" type="button" data-xm-ae="' + id + '"' + (on ? ' disabled' : '') + '><span>' + esc(trx(on ? 'Equipado' : 'Equipar')) + '</span></button>'
+               : '<span class="price atkq">' + esc(trx('Tienda → Eventos → Evento de Navidad')) + '</span>') + '</div>';
+      }).join(''));
+      var pb = document.querySelector('#skSub .tab[aria-pressed="true"]'); if (pb) pb.click();
+    } catch (e) {}
+    return r;
+  };
+  document.getElementById('skinList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-xm-ae]'); if (!b || b.disabled) return;
+    var id = b.getAttribute('data-xm-ae'), k = ATKSKINS.lista[id]; if (!k || !tiene(id)) return;
+    if (typeof atkRcClear === 'function') try { atkRcClear(k.cls); } catch (er) {}
+    ATKSKINS.equipar(k.cls, id); try { buildSkins(); } catch (er) {}
+  });
+})();
+
 /* ---------- traducciones del modo Navidad ---------- */
 (function () {
   var T = {
-    en: {'Navidad': 'Christmas', 'Evento': 'Event', '9 rondas': '9 rounds', 'Regalos entre rondas': 'Gifts between rounds', 'Jefe: Santa Claus': 'Boss: Santa Claus',
-      'Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.': 'Christmas goblins and brutes. Pick a gift before each round, collect candy and face Santa Claus in round 10.',
+    en: {'Navidad': 'Christmas', 'Evento': 'Event', '10 rondas': '10 rounds', 'Regalos entre rondas': 'Gifts between rounds', 'Jefe: Santa Claus': 'Boss: Santa Claus',
+      'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Christmas goblins. Pick a gift before each round and collect candy for the event shop.',
       'Modo: Navidad. Elige tu personaje.': 'Mode: Christmas. Choose your character.', 'Ronda': 'Round', 'Goblins': 'Goblins', 'Caramelos': 'Candy', 'Elige un regalo': 'Pick a gift', 'Ronda superada': 'Round cleared',
       '¡Santa Claus!': 'Santa Claus!', '¡Feliz Navidad!': 'Merry Christmas!', 'Has vencido a Santa Claus y salvado la Nochebuena.': 'You defeated Santa Claus and saved Christmas Eve.', 'Ronda alcanzada': 'Round reached',
       'Evento de Navidad': 'Christmas event', 'Evento finalizado': 'Event ended', 'Skins de personaje': 'Character skins', 'Skins de ataque': 'Attack skins', 'Fondo de menú': 'Menu background',
-      'Comprar': 'Buy', 'Equipar': 'Equip', 'Quitar': 'Remove', 'Volver': 'Back', 'Tus caramelos': 'Your candy', 'Te faltan caramelos': 'Not enough candy', 'Skin comprada': 'Skin purchased',
+      'Comprar': 'Buy', 'Equipar': 'Equip', 'Ver recompensas': 'View rewards', 'Quitar': 'Remove', 'Volver': 'Back', 'Tus caramelos': 'Your candy', 'Te faltan caramelos': 'Not enough candy', 'Skin comprada': 'Skin purchased',
       'Fondo de menú desbloqueado': 'Menu background unlocked', 'Conseguido': 'Owned', 'elígelo con el botón «Fondo» del menú': 'pick it with the menu “Background” button',
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Earn candy by playing the Christmas mode in the Play menu.', 'Navidad en la biblioteca del Escritor': 'Christmas in the Writer’s library',
       'Saco de caramelos': 'Candy sack', '+30% de caramelos': '+30% candy', 'Bolsillos llenos': 'Full pockets', '+1 caramelo por goblin': '+1 candy per goblin',
       'Fábrica de dulces': 'Sweet factory', '+60% de caramelos': '+60% candy', '+35% de goblins': '+35% goblins', 'Estampida goblin': 'Goblin stampede', '+100% de caramelos': '+100% candy', '+60% de goblins': '+60% goblins',
       'Fiebre del azúcar': 'Sugar rush', 'Tienda → Eventos → Evento de Navidad': 'Shop → Events → Christmas event', '+40% de caramelos y +10% de daño': '+40% candy and +10% damage', '+25% de goblins': '+25% goblins'},
-    pt: {'Navidad': 'Natal', 'Evento': 'Evento', '9 rondas': '9 rodadas', 'Regalos entre rondas': 'Presentes entre rodadas', 'Jefe: Santa Claus': 'Chefe: Pai Natal',
-      'Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.': 'Goblins natalinos e brutamontes. Escolha um presente antes de cada rodada, junte doces e enfrente o Pai Natal na rodada 10.',
+    pt: {'Navidad': 'Natal', 'Evento': 'Evento', '10 rondas': '10 rodadas', 'Regalos entre rondas': 'Presentes entre rodadas', 'Jefe: Santa Claus': 'Chefe: Pai Natal',
+      'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Goblins natalinos. Escolha um presente antes de cada rodada e junte doces para a loja do evento.',
       'Modo: Navidad. Elige tu personaje.': 'Modo: Natal. Escolha seu personagem.', 'Ronda': 'Rodada', 'Goblins': 'Goblins', 'Caramelos': 'Doces', 'Elige un regalo': 'Escolha um presente', 'Ronda superada': 'Rodada superada',
       '¡Santa Claus!': 'Pai Natal!', '¡Feliz Navidad!': 'Feliz Natal!', 'Has vencido a Santa Claus y salvado la Nochebuena.': 'Você derrotou o Pai Natal e salvou a Consoada.', 'Ronda alcanzada': 'Rodada alcançada',
       'Evento de Navidad': 'Evento de Natal', 'Evento finalizado': 'Evento encerrado', 'Skins de personaje': 'Skins de personagem', 'Skins de ataque': 'Skins de ataque', 'Fondo de menú': 'Fundo de menu',
-      'Comprar': 'Comprar', 'Equipar': 'Equipar', 'Quitar': 'Remover', 'Volver': 'Voltar', 'Tus caramelos': 'Seus doces', 'Te faltan caramelos': 'Faltam doces', 'Skin comprada': 'Skin comprada',
+      'Comprar': 'Comprar', 'Equipar': 'Equipar', 'Ver recompensas': 'Ver recompensas', 'Quitar': 'Remover', 'Volver': 'Voltar', 'Tus caramelos': 'Seus doces', 'Te faltan caramelos': 'Faltam doces', 'Skin comprada': 'Skin comprada',
       'Fondo de menú desbloqueado': 'Fundo de menu desbloqueado', 'Conseguido': 'Conseguido', 'elígelo con el botón «Fondo» del menú': 'escolha-o com o botão «Fundo» do menu',
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Ganhe doces jogando o modo Natal no menu Jogar.', 'Navidad en la biblioteca del Escritor': 'Natal na biblioteca do Escritor',
       'Saco de caramelos': 'Saco de doces', '+30% de caramelos': '+30% de doces', 'Bolsillos llenos': 'Bolsos cheios', '+1 caramelo por goblin': '+1 doce por goblin',
       'Fábrica de dulces': 'Fábrica de doces', '+60% de caramelos': '+60% de doces', '+35% de goblins': '+35% de goblins', 'Estampida goblin': 'Debandada goblin', '+100% de caramelos': '+100% de doces', '+60% de goblins': '+60% de goblins',
       'Fiebre del azúcar': 'Febre do açúcar', '+40% de caramelos y +10% de daño': '+40% de doces e +10% de dano', '+25% de goblins': '+25% de goblins'},
-    fr: {'Navidad': 'Noël', 'Evento': 'Événement', '9 rondas': '9 manches', 'Regalos entre rondas': 'Cadeaux entre les manches', 'Jefe: Santa Claus': 'Boss : Père Noël',
-      'Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.': 'Gobelins de Noël et brutes. Choisis un cadeau avant chaque manche, ramasse des bonbons et affronte le Père Noël à la manche 10.',
+    fr: {'Navidad': 'Noël', 'Evento': 'Événement', '10 rondas': '10 manches', 'Regalos entre rondas': 'Cadeaux entre les manches', 'Jefe: Santa Claus': 'Boss : Père Noël',
+      'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Gobelins de Noël. Choisis un cadeau avant chaque manche et ramasse des bonbons pour la boutique de l’événement.',
       'Modo: Navidad. Elige tu personaje.': 'Mode : Noël. Choisis ton personnage.', 'Ronda': 'Manche', 'Goblins': 'Gobelins', 'Caramelos': 'Bonbons', 'Elige un regalo': 'Choisis un cadeau', 'Ronda superada': 'Manche réussie',
       '¡Santa Claus!': 'Le Père Noël !', '¡Feliz Navidad!': 'Joyeux Noël !', 'Has vencido a Santa Claus y salvado la Nochebuena.': 'Tu as vaincu le Père Noël et sauvé le Réveillon.', 'Ronda alcanzada': 'Manche atteinte',
       'Evento de Navidad': 'Événement de Noël', 'Evento finalizado': 'Événement terminé', 'Skins de personaje': 'Skins de personnage', 'Skins de ataque': 'Skins d’attaque', 'Fondo de menú': 'Fond de menu',
-      'Comprar': 'Acheter', 'Equipar': 'Équiper', 'Quitar': 'Retirer', 'Volver': 'Retour', 'Tus caramelos': 'Tes bonbons', 'Te faltan caramelos': 'Il te manque des bonbons', 'Skin comprada': 'Skin achetée',
+      'Comprar': 'Acheter', 'Equipar': 'Équiper', 'Ver recompensas': 'Voir les récompenses', 'Quitar': 'Retirer', 'Volver': 'Retour', 'Tus caramelos': 'Tes bonbons', 'Te faltan caramelos': 'Il te manque des bonbons', 'Skin comprada': 'Skin achetée',
       'Fondo de menú desbloqueado': 'Fond de menu débloqué', 'Conseguido': 'Obtenu', 'elígelo con el botón «Fondo» del menú': 'choisis-le avec le bouton « Fond » du menu',
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Gagne des bonbons en jouant au mode Noël du menu Jouer.', 'Navidad en la biblioteca del Escritor': 'Noël dans la bibliothèque de l’Écrivain',
       'Saco de caramelos': 'Sac de bonbons', '+30% de caramelos': '+30 % de bonbons', 'Bolsillos llenos': 'Poches pleines', '+1 caramelo por goblin': '+1 bonbon par gobelin',
       'Fábrica de dulces': 'Fabrique de sucreries', '+60% de caramelos': '+60 % de bonbons', '+35% de goblins': '+35 % de gobelins', 'Estampida goblin': 'Ruée de gobelins', '+100% de caramelos': '+100 % de bonbons', '+60% de goblins': '+60 % de gobelins',
       'Fiebre del azúcar': 'Fièvre du sucre', '+40% de caramelos y +10% de daño': '+40 % de bonbons et +10 % de dégâts', '+25% de goblins': '+25 % de gobelins'},
-    ru: {'Navidad': 'Рождество', 'Evento': 'Событие', '9 rondas': '9 раундов', 'Regalos entre rondas': 'Подарки между раундами', 'Jefe: Santa Claus': 'Босс: Санта-Клаус',
-      'Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.': 'Рождественские гоблины и громилы. Выбирай подарок перед каждым раундом, собирай конфеты и сразись с Санта-Клаусом в 10-м раунде.',
+    ru: {'Navidad': 'Рождество', 'Evento': 'Событие', '10 rondas': '10 раундов', 'Regalos entre rondas': 'Подарки между раундами', 'Jefe: Santa Claus': 'Босс: Санта-Клаус',
+      'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Рождественские гоблины. Выбирай подарок перед каждым раундом и собирай конфеты для магазина события.',
       'Modo: Navidad. Elige tu personaje.': 'Режим: Рождество. Выберите персонажа.', 'Ronda': 'Раунд', 'Goblins': 'Гоблины', 'Caramelos': 'Конфеты', 'Elige un regalo': 'Выберите подарок', 'Ronda superada': 'Раунд пройден',
       '¡Santa Claus!': 'Санта-Клаус!', '¡Feliz Navidad!': 'С Рождеством!', 'Has vencido a Santa Claus y salvado la Nochebuena.': 'Вы победили Санта-Клауса и спасли Сочельник.', 'Ronda alcanzada': 'Достигнут раунд',
       'Evento de Navidad': 'Рождественское событие', 'Evento finalizado': 'Событие завершено', 'Skins de personaje': 'Облики персонажей', 'Skins de ataque': 'Облики атаки', 'Fondo de menú': 'Фон меню',
-      'Comprar': 'Купить', 'Equipar': 'Надеть', 'Quitar': 'Снять', 'Volver': 'Назад', 'Tus caramelos': 'Ваши конфеты', 'Te faltan caramelos': 'Не хватает конфет', 'Skin comprada': 'Облик куплен',
+      'Comprar': 'Купить', 'Equipar': 'Надеть', 'Ver recompensas': 'Смотреть награды', 'Quitar': 'Снять', 'Volver': 'Назад', 'Tus caramelos': 'Ваши конфеты', 'Te faltan caramelos': 'Не хватает конфет', 'Skin comprada': 'Облик куплен',
       'Fondo de menú desbloqueado': 'Фон меню разблокирован', 'Conseguido': 'Получено', 'elígelo con el botón «Fondo» del menú': 'выберите его кнопкой «Фон» в меню',
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Зарабатывайте конфеты в рождественском режиме меню «Играть».', 'Navidad en la biblioteca del Escritor': 'Рождество в библиотеке Писателя',
       'Saco de caramelos': 'Мешок конфет', '+30% de caramelos': '+30% конфет', 'Bolsillos llenos': 'Полные карманы', '+1 caramelo por goblin': '+1 конфета за гоблина',
       'Fábrica de dulces': 'Сладкая фабрика', '+60% de caramelos': '+60% конфет', '+35% de goblins': '+35% гоблинов', 'Estampida goblin': 'Гоблинская давка', '+100% de caramelos': '+100% конфет', '+60% de goblins': '+60% гоблинов',
       'Fiebre del azúcar': 'Сахарная лихорадка', '+40% de caramelos y +10% de daño': '+40% конфет и +10% урона', '+25% de goblins': '+25% гоблинов'},
-    ja: {'Navidad': 'クリスマス', 'Evento': 'イベント', '9 rondas': '9ラウンド', 'Regalos entre rondas': 'ラウンド間のプレゼント', 'Jefe: Santa Claus': 'ボス：サンタクロース',
-      'Goblins navideños y tochos. Elige un regalo antes de cada ronda, junta caramelos y enfréntate a Santa Claus en la ronda 10.': 'クリスマスのゴブリンと大物たち。各ラウンドの前にプレゼントを選び、キャンディを集めて、ラウンド10でサンタクロースに挑もう。',
+    ja: {'Navidad': 'クリスマス', 'Evento': 'イベント', '10 rondas': '10ラウンド', 'Regalos entre rondas': 'ラウンド間のプレゼント', 'Jefe: Santa Claus': 'ボス：サンタクロース',
+      'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'クリスマスのゴブリン。各ラウンドの前にプレゼントを選び、イベントショップ用のキャンディを集めよう。',
       'Modo: Navidad. Elige tu personaje.': 'モード：クリスマス。キャラクターを選んでください。', 'Ronda': 'ラウンド', 'Goblins': 'ゴブリン', 'Caramelos': 'キャンディ', 'Elige un regalo': 'プレゼントを選ぼう', 'Ronda superada': 'ラウンドクリア',
       '¡Santa Claus!': 'サンタクロース！', '¡Feliz Navidad!': 'メリークリスマス！', 'Has vencido a Santa Claus y salvado la Nochebuena.': 'サンタクロースを倒し、聖夜を救いました。', 'Ronda alcanzada': '到達ラウンド',
       'Evento de Navidad': 'クリスマスイベント', 'Evento finalizado': 'イベント終了', 'Skins de personaje': 'キャラクタースキン', 'Skins de ataque': '攻撃スキン', 'Fondo de menú': 'メニュー背景',
-      'Comprar': '購入', 'Equipar': '装備', 'Quitar': '外す', 'Volver': '戻る', 'Tus caramelos': '所持キャンディ', 'Te faltan caramelos': 'キャンディが足りません', 'Skin comprada': 'スキンを購入しました',
+      'Comprar': '購入', 'Equipar': '装備', 'Ver recompensas': '報酬を見る', 'Quitar': '外す', 'Volver': '戻る', 'Tus caramelos': '所持キャンディ', 'Te faltan caramelos': 'キャンディが足りません', 'Skin comprada': 'スキンを購入しました',
       'Fondo de menú desbloqueado': 'メニュー背景を解除しました', 'Conseguido': '入手済み', 'elígelo con el botón «Fondo» del menú': 'メニューの「背景」ボタンで選択',
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'プレイメニューのクリスマスモードでキャンディを集めよう。', 'Navidad en la biblioteca del Escritor': '作家の図書館のクリスマス',
       'Saco de caramelos': 'キャンディの袋', '+30% de caramelos': 'キャンディ+30%', 'Bolsillos llenos': 'いっぱいのポケット', '+1 caramelo por goblin': 'ゴブリン1体につきキャンディ+1',
