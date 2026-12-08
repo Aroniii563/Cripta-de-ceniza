@@ -8493,7 +8493,7 @@ if(window.CRIPTA_WEB||window.TEST_BUILD){(function(){
   function headAnim(){
     if(curBn){try{curBn.stop()}catch(e){}curBn=null}
     var bid=bnOk(D.clan.banner)?D.clan.banner:'clan_cripta';
-    try{var hh=ge('clHead');if(hh&&typeof bannerPerfil==='function')curBn=bannerPerfil(hh,bid)}catch(e){}
+    try{var hh=ge('clHead');if(hh&&typeof bannerPerfil==='function')curBn=(window.bannerPerfil||bannerPerfil)(hh,bid)}catch(e){}
   }
   function sums(){
     var wk=C.weekId(),ms=D.members.slice().sort(function(a,b){return (b.pts||0)-(a.pts||0)}),w=0;
@@ -9900,7 +9900,7 @@ update=function(dt){
     evtTrailTick(dt);EVT.flick=Math.max(0,EVT.flick-dt);
     return;
   }
-  var okMap=!EVT_CFG.mapas||EVT_CFG.mapas.indexOf(curMap)>=0;
+  var okMap=(!EVT_CFG.mapas||EVT_CFG.mapas.indexOf(curMap)>=0)&&!(typeof NAVR!=='undefined'&&NAVR&&NAVR.on);
   evtMoveTrack(dt);
   if(!EVT.cur){
     if(okMap&&t>=EVT.next){
@@ -18108,7 +18108,7 @@ var GRIS='background:linear-gradient(135deg,#4a4a52,#2a2a30 55%,#1d1d21)';
 function aplicaBanner(){
   var b=$('embBox');if(!b)return;var h=b.querySelector('.bnHost'),id=bannSel();
   if(bnInst){try{bnInst.stop()}catch(e){}bnInst=null}
-  if(id!=='gris'){h.style.background='';try{bnInst=bannerPerfil(h,id)}catch(e){bnInst=null}}
+  if(id!=='gris'){h.style.background='';try{bnInst=(window.bannerPerfil||bannerPerfil)(h,id)}catch(e){bnInst=null}}
   else h.style.cssText='position:absolute;inset:0;'+GRIS+',repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px)';
   b.setAttribute('data-bn',id);
 }
@@ -18189,7 +18189,7 @@ function showProfile(uid,nick){
     $('embAll').onclick=function(){showColl(prof)};
     if(pbInst){try{pbInst.stop()}catch(e){}pbInst=null}
     var bh=$('embBoxP'),bid=String(prof.bn||'');
-    if(bh&&bid&&bid!=='gris'&&BANN.some(function(x){return x.id===bid})){try{pbInst=bannerPerfil(bh.querySelector('.bnHost'),bid)}catch(e){pbInst=null}}
+    if(bh&&bid&&bid!=='gris'&&BANN.some(function(x){return x.id===bid})){try{pbInst=(window.bannerPerfil||bannerPerfil)(bh.querySelector('.bnHost'),bid)}catch(e){pbInst=null}}
     else if(bh)bh.querySelector('.bnHost').style.cssText='position:absolute;inset:0;'+GRIS+',repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px)';
   });
 }
@@ -29341,7 +29341,7 @@ var CF = {activa: true, sonido: true, on: false, img: [], cargando: false, listo
 var ALT2={firstMin:12,firstMax:50,every:55,every2:60};
 var alt2={next:-1};
 (function(){
-  function ok(){try{return state==='play'&&!(typeof TW!=='undefined'&&TW.on)&&!(typeof ON!=='undefined'&&ON.on)&&typeof livePlayer==='function'}catch(e){return false}}
+  function ok(){try{return !(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&state==='play'&&!(typeof TW!=='undefined'&&TW.on)&&!(typeof ON!=='undefined'&&ON.on)&&typeof livePlayer==='function'}catch(e){return false}}
   function libre(k){
     if(k==='pal')return !pal.list.some(function(a){return a.st===0});
     return !mec.list.some(function(o){return o.at.estado==='apagado'});
@@ -34414,7 +34414,7 @@ BANNERS_PERFIL.navidad_santa = {nombre: 'Valle de Nochebuena: Santa Claus', mini
   }
   BANNERS_PERFIL.navidad_santa.crear = crear;
   /* selector por id: se encadena siempre (los bloques de banners pueden vivir en ámbitos distintos) */
-  var previo = (typeof bannerPerfil === 'function') ? bannerPerfil : (typeof window.bannerPerfil === 'function' ? window.bannerPerfil : null);
+  var previo = (typeof window.bannerPerfil === 'function') ? window.bannerPerfil : ((typeof bannerPerfil === 'function') ? bannerPerfil : null);
   var sel = function (host, id) {
     if (!host) return {stop: function () {}};
     if (id === 'navidad_santa') return crear(host);
@@ -34944,10 +34944,12 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     for (var i = orbs.length - 1; i >= 0; i--) if (orbs[i].cane) { NAVR.carm += orbs[i].v; orbs.splice(i, 1); }
   }
   function sinAltares() {
+    try { mec.list.forEach(function (o) { o.at.quitar(); }); mec.list = []; mec.next = 1e9; alt2.next = 1e9; } catch (e) {}
     try { NAVR.altSeen = (NAVR.altSeen | 0) + al2.list.length + pal.list.length; } catch (e) {}
     try { al2.next = 1e9; al2.list = []; al2.zone = null; al2.sg = null; } catch (e) {}
     try { pal.next = 1e9; pal.list = []; pal.open = null; } catch (e) {}
   }
+  ['palSpawn', 'mecSpawn'].forEach(function (k) { var f = window[k]; if (typeof f === 'function') window[k] = function () { if (NAVR.on) return false; return f.apply(this, arguments); }; });
   var hudT = 0;
   function mmss(x) { x = Math.max(0, Math.ceil(x)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
   function pintaHud() {
@@ -34966,9 +34968,12 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       function () { return {nombre: 'Bolsillos llenos', texto: '+1 caramelo por goblin', f: once(function () { NAVR.carmFlat += 1; })}; }
     ];
     var a = [
-      function () { return {nombre: 'Fábrica de dulces', texto: '+60% de caramelos', malo: '+35% de goblins', f: once(function () { NAVR.carmMul += .6; }), horda: function (m) { m.cantidad *= 1.35; }}; },
-      function () { return {nombre: 'Estampida goblin', texto: '+100% de caramelos', malo: '+60% de goblins', f: once(function () { NAVR.carmMul += 1; }), horda: function (m) { m.cantidad *= 1.6; }}; },
-      function () { return {nombre: 'Fiebre del azúcar', texto: '+40% de caramelos y +10% de daño', malo: '+25% de goblins', f: function (q) { addDmg(q, .1); if (!this._c) { this._c = 1; NAVR.carmMul += .4; } }, horda: function (m) { m.cantidad *= 1.25; }}; }
+      function () { return {nombre: 'Fábrica de dulces', texto: '+60% de caramelos', malo: '+40% de vida de los goblins', f: once(function () { NAVR.carmMul += .6; }), horda: function (m) { m.vida *= 1.4; }}; },
+      function () { return {nombre: 'Estampida goblin', texto: '+100% de caramelos', malo: '+80% de vida de los goblins', f: once(function () { NAVR.carmMul += 1; }), horda: function (m) { m.vida *= 1.8; }}; },
+      function () { return {nombre: 'Fiebre del azúcar', texto: '+40% de caramelos y +10% de daño', malo: '+25% de velocidad de los goblins', f: function (q) { addDmg(q, .1); if (!this._c) { this._c = 1; NAVR.carmMul += .4; } }, horda: function (m) { m.velocidad *= 1.25; }}; },
+      function () { return {nombre: 'Dulce envenenado', texto: '+70% de caramelos', malo: '+30% de daño de los goblins', f: once(function () { NAVR.carmMul += .7; }), horda: function (m) { m.dano *= 1.3; }}; },
+      function () { return {nombre: 'Banquete de élite', texto: '+120% de caramelos', malo: '20% de goblins élite', f: once(function () { NAVR.carmMul += 1.2; }), horda: function (m) { m.elite += .2; }}; },
+      function () { return {nombre: 'Azúcar morena', texto: '+50% de caramelos', malo: '+50% de vida y +15% de velocidad de los goblins', f: once(function () { NAVR.carmMul += .5; }), horda: function (m) { m.vida *= 1.5; m.velocidad *= 1.15; }}; }
     ];
     if (Math.random() < .6) u[1] = v[Math.floor(Math.random() * v.length)]();
     if (Math.random() < .6) u[2] = a[Math.floor(Math.random() * a.length)]();
@@ -35211,8 +35216,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     '#nvEv .nvh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}' +
     '#nvEv .nvh h3{margin:0;font-size:28px;color:#ffd0d0;text-shadow:0 2px 0 #1a0c10,0 0 22px #ff5a5a88;font-family:var(--display,inherit)}' +
     '#nvEv .nvbal{margin-left:auto;padding:6px 12px;background:rgba(16,8,22,.82);border:1px solid #e07a7a;color:#ff8fb1;font-weight:700}#nvEv .nvbal b{color:#fff}' +
-    '#nvEv .nvl{margin:0 0 12px;padding:6px 10px;display:inline-block;background:rgba(16,8,22,.62);color:#f1e6d2}' +
-    '#nvEv h4{margin:16px 0 8px;color:#ffe3a0;font-size:16px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 3px #000;background:rgba(16,8,22,.6);display:inline-block;padding:3px 10px}' +
+    '#nvEv .nvl{margin:0 0 12px;padding:6px 10px;display:table;background:rgba(16,8,22,.62);color:#f1e6d2}' +
+    '#nvEv h4{margin:16px 0 8px;color:#ffe3a0;font-size:16px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 3px #000;background:rgba(16,8,22,.6);display:table;padding:3px 10px}' +
     '#nvEv .nvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}' +
     '#nvEv .nvi{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px;background:rgba(16,8,22,.84);border:1px solid #5a3a3a;text-align:center}' +
     '#nvEv .nvi.own{border-color:#6fbf7a}#nvEv .nvi.eq{border-color:#ffd36a;box-shadow:0 0 14px -4px #ffd36a}' +
@@ -35341,7 +35346,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Earn candy by playing the Christmas mode in the Play menu.', 'Navidad en la biblioteca del Escritor': 'Christmas in the Writer’s library',
       'Saco de caramelos': 'Candy sack', '+30% de caramelos': '+30% candy', 'Bolsillos llenos': 'Full pockets', '+1 caramelo por goblin': '+1 candy per goblin',
       'Fábrica de dulces': 'Sweet factory', '+60% de caramelos': '+60% candy', '+35% de goblins': '+35% goblins', 'Estampida goblin': 'Goblin stampede', '+100% de caramelos': '+100% candy', '+60% de goblins': '+60% goblins',
-      'Fiebre del azúcar': 'Sugar rush', 'Tienda → Eventos → Evento de Navidad': 'Shop → Events → Christmas event', '+40% de caramelos y +10% de daño': '+40% candy and +10% damage', '+25% de goblins': '+25% goblins'},
+      'Fiebre del azúcar': 'Sugar rush', 'Tienda → Eventos → Evento de Navidad': 'Shop → Events → Christmas event', '+40% de caramelos y +10% de daño': '+40% candy and +10% damage', '+25% de goblins': '+25% goblins', 'Dulce envenenado': 'Poisoned sweet', 'Banquete de élite': 'Elite feast', 'Azúcar morena': 'Brown sugar', '+40% de vida de los goblins': 'Goblins +40% health', '+80% de vida de los goblins': 'Goblins +80% health', '+25% de velocidad de los goblins': 'Goblins +25% speed', '+30% de daño de los goblins': 'Goblins +30% damage', '20% de goblins élite': '20% of goblins are elite', '+50% de vida y +15% de velocidad de los goblins': 'Goblins +50% health and +15% speed', '+70% de caramelos': '+70% candy', '+120% de caramelos': '+120% candy', '+50% de caramelos': '+50% candy'},
     pt: {'Navidad': 'Natal', 'Evento': 'Evento', '10 rondas': '10 rodadas', 'Regalos entre rondas': 'Presentes entre rodadas', 'Jefe: Santa Claus': 'Chefe: Pai Natal',
       'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Goblins natalinos. Escolha um presente antes de cada rodada e junte doces para a loja do evento.',
       'Modo: Navidad. Elige tu personaje.': 'Modo: Natal. Escolha seu personagem.', 'Ronda': 'Rodada', 'Goblins': 'Goblins', 'Caramelos': 'Doces', 'Elige un regalo': 'Escolha um presente', 'Ronda superada': 'Rodada superada',
@@ -35352,7 +35357,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Ganhe doces jogando o modo Natal no menu Jogar.', 'Navidad en la biblioteca del Escritor': 'Natal na biblioteca do Escritor',
       'Saco de caramelos': 'Saco de doces', '+30% de caramelos': '+30% de doces', 'Bolsillos llenos': 'Bolsos cheios', '+1 caramelo por goblin': '+1 doce por goblin',
       'Fábrica de dulces': 'Fábrica de doces', '+60% de caramelos': '+60% de doces', '+35% de goblins': '+35% de goblins', 'Estampida goblin': 'Debandada goblin', '+100% de caramelos': '+100% de doces', '+60% de goblins': '+60% de goblins',
-      'Fiebre del azúcar': 'Febre do açúcar', '+40% de caramelos y +10% de daño': '+40% de doces e +10% de dano', '+25% de goblins': '+25% de goblins'},
+      'Fiebre del azúcar': 'Febre do açúcar', '+40% de caramelos y +10% de daño': '+40% de doces e +10% de dano', '+25% de goblins': '+25% de goblins', 'Dulce envenenado': 'Doce envenenado', 'Banquete de élite': 'Banquete de elite', 'Azúcar morena': 'Açúcar mascavo', '+40% de vida de los goblins': 'Goblins +40% de vida', '+80% de vida de los goblins': 'Goblins +80% de vida', '+25% de velocidad de los goblins': 'Goblins +25% de velocidade', '+30% de daño de los goblins': 'Goblins +30% de dano', '20% de goblins élite': '20% dos goblins são de elite', '+50% de vida y +15% de velocidad de los goblins': 'Goblins +50% de vida e +15% de velocidade', '+70% de caramelos': '+70% de doces', '+120% de caramelos': '+120% de doces', '+50% de caramelos': '+50% de doces'},
     fr: {'Navidad': 'Noël', 'Evento': 'Événement', '10 rondas': '10 manches', 'Regalos entre rondas': 'Cadeaux entre les manches', 'Jefe: Santa Claus': 'Boss : Père Noël',
       'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Gobelins de Noël. Choisis un cadeau avant chaque manche et ramasse des bonbons pour la boutique de l’événement.',
       'Modo: Navidad. Elige tu personaje.': 'Mode : Noël. Choisis ton personnage.', 'Ronda': 'Manche', 'Goblins': 'Gobelins', 'Caramelos': 'Bonbons', 'Elige un regalo': 'Choisis un cadeau', 'Ronda superada': 'Manche réussie',
@@ -35363,7 +35368,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Gagne des bonbons en jouant au mode Noël du menu Jouer.', 'Navidad en la biblioteca del Escritor': 'Noël dans la bibliothèque de l’Écrivain',
       'Saco de caramelos': 'Sac de bonbons', '+30% de caramelos': '+30 % de bonbons', 'Bolsillos llenos': 'Poches pleines', '+1 caramelo por goblin': '+1 bonbon par gobelin',
       'Fábrica de dulces': 'Fabrique de sucreries', '+60% de caramelos': '+60 % de bonbons', '+35% de goblins': '+35 % de gobelins', 'Estampida goblin': 'Ruée de gobelins', '+100% de caramelos': '+100 % de bonbons', '+60% de goblins': '+60 % de gobelins',
-      'Fiebre del azúcar': 'Fièvre du sucre', '+40% de caramelos y +10% de daño': '+40 % de bonbons et +10 % de dégâts', '+25% de goblins': '+25 % de gobelins'},
+      'Fiebre del azúcar': 'Fièvre du sucre', '+40% de caramelos y +10% de daño': '+40 % de bonbons et +10 % de dégâts', '+25% de goblins': '+25 % de gobelins', 'Dulce envenenado': 'Bonbon empoisonné', 'Banquete de élite': 'Festin d’élite', 'Azúcar morena': 'Sucre roux', '+40% de vida de los goblins': 'Gobelins +40 % de vie', '+80% de vida de los goblins': 'Gobelins +80 % de vie', '+25% de velocidad de los goblins': 'Gobelins +25 % de vitesse', '+30% de daño de los goblins': 'Gobelins +30 % de dégâts', '20% de goblins élite': '20 % de gobelins d’élite', '+50% de vida y +15% de velocidad de los goblins': 'Gobelins +50 % de vie et +15 % de vitesse', '+70% de caramelos': '+70 % de bonbons', '+120% de caramelos': '+120 % de bonbons', '+50% de caramelos': '+50 % de bonbons'},
     ru: {'Navidad': 'Рождество', 'Evento': 'Событие', '10 rondas': '10 раундов', 'Regalos entre rondas': 'Подарки между раундами', 'Jefe: Santa Claus': 'Босс: Санта-Клаус',
       'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'Рождественские гоблины. Выбирай подарок перед каждым раундом и собирай конфеты для магазина события.',
       'Modo: Navidad. Elige tu personaje.': 'Режим: Рождество. Выберите персонажа.', 'Ronda': 'Раунд', 'Goblins': 'Гоблины', 'Caramelos': 'Конфеты', 'Elige un regalo': 'Выберите подарок', 'Ronda superada': 'Раунд пройден',
@@ -35374,7 +35379,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'Зарабатывайте конфеты в рождественском режиме меню «Играть».', 'Navidad en la biblioteca del Escritor': 'Рождество в библиотеке Писателя',
       'Saco de caramelos': 'Мешок конфет', '+30% de caramelos': '+30% конфет', 'Bolsillos llenos': 'Полные карманы', '+1 caramelo por goblin': '+1 конфета за гоблина',
       'Fábrica de dulces': 'Сладкая фабрика', '+60% de caramelos': '+60% конфет', '+35% de goblins': '+35% гоблинов', 'Estampida goblin': 'Гоблинская давка', '+100% de caramelos': '+100% конфет', '+60% de goblins': '+60% гоблинов',
-      'Fiebre del azúcar': 'Сахарная лихорадка', '+40% de caramelos y +10% de daño': '+40% конфет и +10% урона', '+25% de goblins': '+25% гоблинов'},
+      'Fiebre del azúcar': 'Сахарная лихорадка', '+40% de caramelos y +10% de daño': '+40% конфет и +10% урона', '+25% de goblins': '+25% гоблинов', 'Dulce envenenado': 'Отравленная конфета', 'Banquete de élite': 'Элитный пир', 'Azúcar morena': 'Коричневый сахар', '+40% de vida de los goblins': 'Гоблины: +40% здоровья', '+80% de vida de los goblins': 'Гоблины: +80% здоровья', '+25% de velocidad de los goblins': 'Гоблины: +25% скорости', '+30% de daño de los goblins': 'Гоблины: +30% урона', '20% de goblins élite': '20% гоблинов — элитные', '+50% de vida y +15% de velocidad de los goblins': 'Гоблины: +50% здоровья и +15% скорости', '+70% de caramelos': '+70% конфет', '+120% de caramelos': '+120% конфет', '+50% de caramelos': '+50% конфет'},
     ja: {'Navidad': 'クリスマス', 'Evento': 'イベント', '10 rondas': '10ラウンド', 'Regalos entre rondas': 'ラウンド間のプレゼント', 'Jefe: Santa Claus': 'ボス：サンタクロース',
       'Goblins navideños. Elige un regalo antes de cada ronda y junta caramelos para la tienda del evento.': 'クリスマスのゴブリン。各ラウンドの前にプレゼントを選び、イベントショップ用のキャンディを集めよう。',
       'Modo: Navidad. Elige tu personaje.': 'モード：クリスマス。キャラクターを選んでください。', 'Ronda': 'ラウンド', 'Goblins': 'ゴブリン', 'Caramelos': 'キャンディ', 'Elige un regalo': 'プレゼントを選ぼう', 'Ronda superada': 'ラウンドクリア',
@@ -35385,7 +35390,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Consigue caramelos jugando el modo Navidad del menú Jugar.': 'プレイメニューのクリスマスモードでキャンディを集めよう。', 'Navidad en la biblioteca del Escritor': '作家の図書館のクリスマス',
       'Saco de caramelos': 'キャンディの袋', '+30% de caramelos': 'キャンディ+30%', 'Bolsillos llenos': 'いっぱいのポケット', '+1 caramelo por goblin': 'ゴブリン1体につきキャンディ+1',
       'Fábrica de dulces': 'お菓子工場', '+60% de caramelos': 'キャンディ+60%', '+35% de goblins': 'ゴブリン+35%', 'Estampida goblin': 'ゴブリンの大行進', '+100% de caramelos': 'キャンディ+100%', '+60% de goblins': 'ゴブリン+60%',
-      'Fiebre del azúcar': 'シュガーラッシュ', '+40% de caramelos y +10% de daño': 'キャンディ+40%、ダメージ+10%', '+25% de goblins': 'ゴブリン+25%'}
+      'Fiebre del azúcar': 'シュガーラッシュ', '+40% de caramelos y +10% de daño': 'キャンディ+40%、ダメージ+10%', '+25% de goblins': 'ゴブリン+25%', 'Dulce envenenado': '毒入りキャンディ', 'Banquete de élite': 'エリートの宴', 'Azúcar morena': '黒砂糖', '+40% de vida de los goblins': 'ゴブリンの体力+40%', '+80% de vida de los goblins': 'ゴブリンの体力+80%', '+25% de velocidad de los goblins': 'ゴブリンの速度+25%', '+30% de daño de los goblins': 'ゴブリンのダメージ+30%', '20% de goblins élite': 'ゴブリンの20%がエリート', '+50% de vida y +15% de velocidad de los goblins': 'ゴブリンの体力+50%・速度+15%', '+70% de caramelos': 'キャンディ+70%', '+120% de caramelos': 'キャンディ+120%', '+50% de caramelos': 'キャンディ+50%'}
   };
   try { Object.keys(T).forEach(function (l) { if (I18N_DATA[l]) Object.keys(T[l]).forEach(function (k) { if (I18N_DATA[l][k] === undefined) I18N_DATA[l][k] = T[l][k]; }); }); if (typeof i18nLoad === 'function') i18nLoad(); } catch (e) {}
 })();
