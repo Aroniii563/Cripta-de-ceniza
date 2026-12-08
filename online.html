@@ -1907,6 +1907,7 @@ function updateEnemies(dt){
     e.mt=null;
     if(MKL.length&&!e.boss&&e.type!=='archer'){var mt=nearestMonk(e,Math.min(3.5,d-.01),MKL);if(mt){e.mt=mt;dx=mt.x-e.x;dy=mt.y-e.y;d=Math.hypot(dx,dy)||1;ax=dx/d;ay=dy/d}}
     if(MUT.dir<0&&!e.boss&&!e.hunt&&e.type!=='archer'){ax=-ax;ay=-ay}
+    if(e.xm&&!e.xmBig&&!e.boss){var fx_=-dx/d,fy_=-dy/d,sd_=e.side||1;if(e.stk>0)sd_=-sd_;if(d<5){ax=fx_*.8-fy_*sd_*.55;ay=fy_*.8+fx_*sd_*.55;s*=d<2.5?1.2:1.05}else if(d<8){ax=-fy_*sd_;ay=fx_*sd_;s*=.45}else{s*=.7}}
     if(e.type==='archer'){
       if(e.los){if(d<5){ax=-ax;ay=-ay}else if(d<7.5){s=0}}
       e.shoot-=dt;
@@ -2120,6 +2121,7 @@ function update(dt){
       b.x+=ox/(od||1)*sp2*dt;b.y+=oy/(od||1)*sp2*dt;
     }
     if(od<.4){
+      if(b.cane){try{NAVR_caneGet(b,pk)}catch(er){}orbs.splice(o,1);continue}
       if(b.heal){pk.hp=Math.min(pk.maxHp,pk.hp+b.v);addText(pk.x,pk.y,'+'+b.v,'#8cf09a',14)}
       else{for(pj2=0;pj2<PL.length;pj2++){if(PL[pj2].dead)continue;P=PL[pj2];gainXp(b.v)}P=PL[0];try{dailyAdd('gems',1)}catch(e){}var nw=performance.now();SFX.combo=(nw-SFX.comboT<350)?SFX.combo+1:0;SFX.comboT=nw;S('xp')}
       orbs.splice(o,1);
@@ -2340,6 +2342,7 @@ function render(){
   sg(function(){orbs.forEach(function(o){
     var p=sp(o.x,o.y),bob=Math.sin(o.t*4)*2,sz=o.heal?5:Math.min(9,3+o.v*.25);
     if(p.x<vl||p.x>vr||p.y<vt||p.y>vb)return;
+    if(o.cane){try{NAVR_caneDraw(o,p,bob)}catch(er){}return}
     ctx.fillStyle=o.heal?'rgba(255,90,100,.25)':'rgba(240,200,90,.25)';
     ctx.beginPath();ctx.arc(p.x,p.y-8+bob,sz*1.9,0,6.283);ctx.fill();
     ctx.fillStyle=o.heal?'#ff6a74':'#f2cd62';
@@ -18693,7 +18696,7 @@ window.ALSPAWN=1;window.ALXP=1;window.ALHP=1;
   var GLC={z:'111,232,255',o:'255,90,70',c:'199,155,255'};
   var online=function(){return typeof ON!=='undefined'&&ON.on};
   var guest=function(){return online()&&!ON.host};
-  function on(){return !TW.on&&state==='play'&&!guest()}
+  function on(){return !(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&!TW.on&&state==='play'&&!guest()}
   function live(){return PL.filter(function(q){return !q.dead})}
   function minute(){return Math.floor(t/60)}
   function goldFor(b){return Math.round((b[0]+b[1]*minute())*rnd(.9,1.1))}
@@ -24694,7 +24697,7 @@ var pal={list:[],next:-1,id:0,open:null};
   var IM=new Image();IM.src=PAL_IMG;
   function ok(){return IM.complete&&IM.naturalWidth>0}
   function online(){return typeof ON!=='undefined'&&ON.on}
-  function on(){return !(typeof TW!=='undefined'&&TW.on)&&state==='play'&&!online()}
+  function on(){return !(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&!(typeof TW!=='undefined'&&TW.on)&&state==='play'&&!online()}
   function rn(a,b){return a+Math.random()*(b-a)}
   var TTD={"vida máx.": ["vida máx.", "max health", "vida máx.", "vie max.", "макс. здоровье", "最大体力"], "daño": ["daño", "damage", "dano", "dégâts", "урон", "ダメージ"], "vel. ataque": ["vel. ataque", "attack speed", "vel. de ataque", "vit. d'attaque", "скор. атаки", "攻撃速度"], "vel. movim.": ["vel. movim.", "move speed", "vel. de mov.", "vit. de dépl.", "скор. движ.", "移動速度"], "armadura": ["armadura", "armor", "armadura", "armure", "броня", "防御"], "crítico": ["crítico", "crit", "crítico", "critique", "крит", "クリティカル"], "vida/s": ["vida/s", "health/s", "vida/s", "vie/s", "здоровья/с", "体力/秒"], "robo de vida": ["robo de vida", "life steal", "roubo de vida", "vol de vie", "вампиризм", "吸血"], "recogida": ["recogida", "pickup", "coleta", "ramassage", "подбор", "回収"], "alcance": ["alcance", "reach", "alcance", "portée", "дальность", "射程"], "experiencia": ["experiencia", "experience", "experiência", "expérience", "опыт", "経験値"], "vida máxima": ["vida máxima", "max health", "vida máxima", "vie maximale", "макс. здоровье", "最大体力"], "velocidad de ataque": ["velocidad de ataque", "attack speed", "velocidade de ataque", "vitesse d'attaque", "скорость атаки", "攻撃速度"], "velocidad de movimiento": ["velocidad de movimiento", "movement speed", "velocidade de movimento", "vitesse de déplacement", "скорость движения", "移動速度"], "crítico ": ["crítico", "critical", "crítico", "critique", "крит. шанс", "クリティカル"], "regeneración": ["regeneración", "regeneration", "regeneração", "régénération", "регенерация", "自然回復"], "radio de recogida": ["radio de recogida", "pickup radius", "raio de coleta", "rayon de ramassage", "радиус подбора", "回収範囲"], "Palimpsesto de Ceniza": ["Palimpsesto de Ceniza", "Ash Palimpsest", "Palimpsesto de Cinza", "Palimpseste de Cendre", "Палимпсест Пепла", "灰の重ね書き"], "Tacha una línea de tu historia para escribir otra. Lo tachado no vuelve.": ["Tacha una línea de tu historia para escribir otra. Lo tachado no vuelve.", "Strike out a line of your story to write another. What is struck out never returns.", "Risque uma linha da sua história para escrever outra. O que é riscado não volta.", "Raye une ligne de ton histoire pour en écrire une autre. Ce qui est rayé ne revient pas.", "Вычеркните строку своей истории, чтобы написать другую. Вычеркнутое не вернётся.", "物語の一行を消して別の一行を書き込む。消したものは戻らない。"], "Página en blanco": ["Página en blanco", "Blank Page", "Página em branco", "Page blanche", "Чистая страница", "白紙のページ"], "Palimpsesto": ["Palimpsesto", "Palimpsest", "Palimpsesto", "Palimpseste", "Палимпсест", "重ね書き"], "Dejar el pergamino en blanco (Esc)": ["Dejar el pergamino en blanco (Esc)", "Leave the parchment blank (Esc)", "Deixar o pergaminho em branco (Esc)", "Laisser le parchemin vierge (Échap)", "Оставить пергамент чистым (Esc)", "羊皮紙を白紙のままにする (Esc)"], "Tachado": ["Tachado", "Struck out", "Riscado", "Rayé", "Вычеркнуто", "消去"], "Escrito": ["Escrito", "Written", "Escrito", "Écrit", "Записано", "記述"], "Ha aparecido un Palimpsesto de Ceniza": ["Ha aparecido un Palimpsesto de Ceniza", "An Ash Palimpsest has appeared", "Apareceu um Palimpsesto de Cinza", "Un Palimpseste de Cendre est apparu", "Появился Палимпсест Пепла", "灰の重ね書きが現れた"]};
   function TT(s){var a=TTD[s];if(!a)return s;var i=['es','en','pt','fr','ru','ja'].indexOf(typeof LANG!=='undefined'?LANG:'es');return a[i<0?0:i]}
@@ -25130,7 +25133,7 @@ var mec={list:[],next:-1};
   };
   function fill(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o[k]})}
   function online(){return typeof ON!=='undefined'&&ON.on}
-  function on(){return !(typeof TW!=='undefined'&&TW.on)&&state==='play'&&!online()}
+  function on(){return !(typeof NAVR!=='undefined'&&NAVR&&NAVR.on)&&!(typeof TW!=='undefined'&&TW.on)&&state==='play'&&!online()}
   function rn(a,b){return a+Math.random()*(b-a)}
   function clear(x,y){return !(blocked(x,y,.9)||blocked(x+.9,y,.5)||blocked(x-.9,y,.5)||blocked(x,y+.9,.5)||blocked(x,y-.9,.5))}
   function farOk(x,y){
@@ -34897,7 +34900,7 @@ setTimeout(function () {
 var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp: 0, carm: 0, carmTot: 0, carmMul: 1, carmFlat: 0, go: false, fin: false, listo: false,
   cfg: {rondas: 9, total: 10, dur: 60, simult: function (n) { return 8 + n * 3; },
         tocho: function (n) { return n < 3 ? 0 : Math.min(.3, .06 + .03 * (n - 3)); },
-        hpRonda: .16, dmgRonda: .07, carmG: [1, 3], carmT: [6, 10], bonusRonda: 15, bonusSanta: 200, curaRonda: .25,
+        hpRonda: .16, dmgRonda: .07, carmG: [2, 4], carmT: [6, 10], dropG: .4, bonusRonda: 15, bonusSanta: 200, curaRonda: .25,
         precio: {skin: 3000, ataque: 1200, fondo: 4000}, fondoId: 'navidad_biblioteca'}};
 (function () {
   var C = NAVR.cfg;
@@ -34920,17 +34923,39 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   /* ---------- HUD ---------- */
   var hud = document.createElement('div'); hud.id = 'nvHud'; hud.hidden = true; document.body.appendChild(hud);
   var st = document.createElement('style');
-  st.textContent = '#nvHud{position:fixed;top:62px;right:14px;z-index:41;pointer-events:none;padding:7px 12px;background:rgba(10,16,38,.78);border:1px solid #c9a85a;color:#ffe3a0;font:700 14px/1.35 var(--body,system-ui);text-align:right;text-shadow:0 1px 2px #000;box-shadow:0 0 14px -4px #ff9a3a}' +
-    '#nvHud b{color:#fff}#nvHud .nc{color:#ff8fb1}#nvHud[hidden]{display:none}';
+  st.textContent = '#nvHud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:41;pointer-events:none;text-align:center;color:#ffe3a0;font:700 13px/1.2 var(--body,system-ui);text-shadow:0 2px 4px #000,0 0 8px #000}' +
+    '#nvHud .nr{letter-spacing:.14em;text-transform:uppercase;opacity:.9}#nvHud .nt{display:block;font:800 40px/1 var(--title,var(--body,system-ui));color:#fff;margin:2px 0 3px;text-shadow:0 2px 6px #000,0 0 14px #ff9a3a}#nvHud .nt.lo{color:#ff6a6a}' +
+    '#nvHud .nc{color:#ff8fb1;font-size:15px}#nvHud b{color:#fff}#nvHud[hidden]{display:none}';
   document.head.appendChild(st);
+  var caneImg = new Image(); caneImg.src = 'objetos/navidad/baston_azucar.png';
+  window.NAVR_caneDraw = function (o, p, bob) {
+    var big = o.v >= 6, w = big ? 22 : 17, h = Math.round(w * 80 / 56), y = p.y - 6 + bob;
+    ctx.globalAlpha = .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * .35, w * .16, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = .22 + .1 * Math.sin(o.t * 5); ctx.fillStyle = '#ff9fb4'; ctx.beginPath(); ctx.arc(p.x, y - h * .45, w * .8, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1;
+    if (caneImg.complete && caneImg.naturalWidth) ctx.drawImage(caneImg, Math.round(p.x - w / 2), Math.round(y - h), w, h);
+    else { ctx.fillStyle = '#e83448'; ctx.fillRect(p.x - 3, y - h, 6, h); }
+  };
+  window.NAVR_caneGet = function (b, pk) {
+    NAVR.carm += b.v; addText(pk.x, pk.y - .3, '+' + b.v, '#ff8fb1', 15);
+    try { S('xp'); } catch (e) {}
+  };
+  function recogeTodo() {
+    for (var i = orbs.length - 1; i >= 0; i--) if (orbs[i].cane) { NAVR.carm += orbs[i].v; orbs.splice(i, 1); }
+  }
+  function sinAltares() {
+    try { NAVR.altSeen = (NAVR.altSeen | 0) + al2.list.length + pal.list.length; } catch (e) {}
+    try { al2.next = 1e9; al2.list = []; al2.zone = null; al2.sg = null; } catch (e) {}
+    try { pal.next = 1e9; pal.list = []; pal.open = null; } catch (e) {}
+  }
   var hudT = 0;
   function mmss(x) { x = Math.max(0, Math.ceil(x)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
   function pintaHud() {
     var ok = NAVR.on && state === 'play';
     hud.hidden = !ok; if (!ok) return;
     var l1 = NAVR.fase === 'santa' ? trx('Ronda') + ' <b>' + C.total + '</b>/' + C.total : trx('Ronda') + ' <b>' + Math.max(1, NAVR.ronda) + '</b>/' + C.total;
-    var l2 = NAVR.fase === 'ronda' ? '<b>' + mmss(NAVR.t) + '</b><br>' : '';
-    hud.innerHTML = l1 + '<br>' + l2 + '<span class="nc">' + trx('Caramelos') + ' <b>' + (NAVR.carm + 0) + '</b></span>';
+    var l2 = NAVR.fase === 'ronda' ? '<span class="nt' + (NAVR.t <= 10 ? ' lo' : '') + '">' + mmss(NAVR.t) + '</span>' : '<span class="nt" style="font-size:22px;opacity:.7">&nbsp;</span>';
+    hud.innerHTML = '<span class="nr">' + l1 + '</span>' + l2 + '<span class="nc">' + trx('Caramelos') + ' <b>' + (NAVR.carm + 0) + '</b></span>';
   }
 
   /* ---------- regalos ---------- */
@@ -34985,7 +35010,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     }
   }
   function finRonda() {
-    NAVR.fase = 'fin';
+    NAVR.fase = 'fin'; recogeTodo();
     enemies.forEach(function (e) { if (e.xm && !e.dead) { e._xc = 1; e.dead = true; try { burst(e.x, e.y, '#ffffff', 8); } catch (er) {} } });
     NAVR.carm += C.bonusRonda * NAVR.ronda; commit();
     try { toast(trx('Ronda superada') + ' · +' + (C.bonusRonda * NAVR.ronda) + ' ' + trx('Caramelos')); } catch (e) {}
@@ -35004,7 +35029,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     try { toast(trx('¡Santa Claus!')); ok = santaSpawn(c - 3, c - 3); } catch (e) { ok = false; }
   }
   function tick(dt) {
-    hudT -= dt; if (hudT <= 0) { hudT = .25; pintaHud(); }
+    hudT -= dt; if (hudT <= 0) { hudT = .25; pintaHud(); sinAltares(); }
     if (NAVR.fase !== 'ronda') return;
     NAVR.t -= dt;
     if (NAVR.t <= 0) { finRonda(); return; }
@@ -35027,7 +35052,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       if (NAVR.on && e && e.xm && !e._xc) {
         e._xc = 1;
         var g = e.xmBig ? C.carmT : C.carmG, n = Math.max(1, Math.round(rint(g[0], g[1]) * NAVR.carmMul + NAVR.carmFlat));
-        NAVR.carm += n; addText(e.x, e.y - .5, '+' + n, '#ff8fb1', 14); burst(e.x, e.y, Math.random() < .5 ? '#ff5a7a' : '#ffffff', 5);
+        if (e.xmBig || Math.random() < C.dropG) orbs.push({x: e.x, y: e.y, v: n, cane: 1, t: Math.random() * 6});
+        burst(e.x, e.y, Math.random() < .5 ? '#ff5a7a' : '#ffffff', 4);
       }
     } catch (er) {}
     return r;
@@ -35066,6 +35092,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   }
   var die0 = die;
   die = function () {
+    if (NAVR.on) recogeTodo();
     var on = NAVR.on, n = NAVR.carm, ron = Math.min(NAVR.ronda, C.total), r = die0.apply(this, arguments);
     if (on) { commit(); try { resumen(n); $('deadSub').textContent += ' ' + trx('Ronda alcanzada') + ': ' + ron + '.'; } catch (e) {} }
     return r;
