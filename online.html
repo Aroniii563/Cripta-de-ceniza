@@ -21904,6 +21904,7 @@ try{
     lead: ['Cada logro da oro una sola vez, cuando lo consigues.', 'Each achievement gives gold once, when you earn it.', 'Cada conquista dá ouro uma única vez, ao ser conquistada.', 'Chaque succès rapporte de l\'or une seule fois, quand tu l\'obtiens.', 'Каждое достижение один раз приносит золото.', '実績は達成時に一度だけゴールドがもらえます。']
   };
   var CATN = {
+    mae: ['Maestría', 'Mastery', 'Maestria', 'Maîtrise', 'Мастерство', 'マスタリー'],
     vic: ['Victorias', 'Victories', 'Vitórias', 'Victoires', 'Победы', '勝利'],
     hero: ['Héroes', 'Heroes', 'Heróis', 'Héros', 'Герои', '英雄'],
     hard: ['Dificultad', 'Hard mode', 'Dificuldade', 'Difficulté', 'Сложность', '難易度'],
@@ -21922,6 +21923,8 @@ try{
   };
   /* plantillas de descripción */
   var DT = {
+    mae5: ['Alcanza el nivel 5 de maestría con {a}.', 'Reach mastery level 5 with {c}.', 'Alcance o nível 5 de maestria com {c}.', 'Atteins le niveau 5 de maîtrise avec {c}.', '{c}: достигните 5 уровня мастерства.', '{c}でマスタリーレベル5に到達する。'],
+    mae10: ['Alcanza el nivel 10 de maestría con {a}.', 'Reach mastery level 10 with {c}.', 'Alcance o nível 10 de maestria com {c}.', 'Atteins le niveau 10 de maîtrise avec {c}.', '{c}: достигните 10 уровня мастерства.', '{c}でマスタリーレベル10に到達する。'],
     win: ['Logra una victoria en {m}.', 'Win a run in {m}.', 'Vença uma partida em {m}.', 'Remporte une victoire dans {m}.', 'Одержите победу: {m}.', '{m}で勝利する。'],
     towerfast: ['Pasa {m} en menos de cuatro minutos.', 'Clear {m} in under four minutes.', 'Conclua {m} em menos de quatro minutos.', 'Termine {m} en moins de quatre minutes.', 'Пройдите «{m}» менее чем за четыре минуты.', '{m}を4分未満でクリアする。'],
     unlock: ['Desbloquea {a}.', 'Unlock {c}.', 'Desbloqueie {c}.', 'Débloque {c}.', 'Откройте персонажа: {c}.', '{c}を解放する。'],
@@ -21961,6 +21964,8 @@ try{
   };
   /* nombres: fijos, o plantillas con {c} (ES usa {de}) */
   var NM = {
+    mae5: ['Adepto {de}', '{c}: Adept', '{c}: Adepto', '{c} : adepte', '{c}: адепт', '{c}：熟達者'],
+    mae10: ['Maestría suprema {de}', '{c}: Grandmaster', '{c}: Grão-mestre', '{c} : grand maître', '{c}: великий мастер', '{c}：大宗師'],
     w0: ['Dueño de la cripta', 'Lord of the Crypt', 'Senhor da Cripta', 'Maître de la crypte', 'Владыка склепа', '地下墓所の主'],
     w1: ['Rey de las profundidades', 'King of the Deep', 'Rei das Profundezas', 'Roi des profondeurs', 'Король глубин', '深淵の王'],
     w2: ['Señor del fango', 'Lord of the Mire', 'Senhor do Lodo', 'Seigneur de la fange', 'Владыка топей', '泥沼の領主'],
@@ -22136,6 +22141,13 @@ try{
   [[20, 500, 50], [40, 1000, 150], [60, 2500, 300]].forEach(function (a) { add('al' + a[0], 'exp', a[1], {nm: 'al' + a[0], dt: 'altars', p: {n: a[2]}, prog: function () { return [Math.min(a[2], cn('altars')), a[2]]; }, ok: function () { return cn('altars') >= a[2]; }}); });
   /* nivel */
   [[50, 500], [100, 1500], [150, 3000]].forEach(function (a) { add('l' + a[0], 'lvl', a[1], {nm: 'l' + a[0], dt: 'lvl', p: {n: a[0]}, prog: function () { return [Math.min(a[0], cn('lvl')), a[0]]; }, ok: function () { return cn('lvl') >= a[0]; }}); });
+  /* maestría de personaje: nivel 5 y nivel 10 con cada héroe */
+  function maeLv(k) { try { return (meta.mae && meta.mae[k] && window.maeNivel) ? window.maeNivel(k) : 1; } catch (e) { return 1; } }
+  [[5, 2000], [10, 4000]].forEach(function (a) {
+    CL.forEach(function (k) {
+      add('mae' + a[0] + '_' + k, 'mae', a[1], {nm: 'mae' + a[0], dt: 'mae' + a[0], cl: k, prog: function () { return [Math.min(a[0], maeLv(k)), a[0]]; }, ok: function () { return maeLv(k) >= a[0]; }});
+    });
+  });
   window.__ACH_N = L.length;
 
   function nameOf(a) {
@@ -26113,6 +26125,7 @@ var MAE_VETERANOS = true;   /* quien ya jugaba recibe maestría según su tiempo
       else if (p.t === 'skin') { var s = skinDe(k); meta.skins = meta.skins || []; if (meta.skins.indexOf(s.id) < 0) meta.skins.push(s.id); }
       r.r.push(p.id); nuevos.push({k: k, L: L, p: p});
     });
+    try { if (window.__achCheck) window.__achCheck(); } catch (e) {}
     return nuevos;
   }
   function entregaTodo() {
