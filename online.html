@@ -35342,6 +35342,8 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     '#shopEv .nvcard .ek{display:block;color:#ff9a9a;font-size:12px;letter-spacing:.14em;text-transform:uppercase}' +
     '#shopEv .nvcard .nm{display:block;font-weight:700;font-size:22px;color:#ffd0d0;font-family:var(--display,inherit)}#shopEv .nvcard .pr{display:block;margin:2px 0 8px;color:#ff9a9a;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px}' +
     '#shopEv .nvcard .st{display:block;color:#cfc2aa;font-size:13px}#shopEv .nvcard .ed{display:block;margin:6px 0 10px;color:#e6dac4;font-size:14px;line-height:1.4}#shopEv .nvcard .btn{align-self:flex-start}' +
+    '#shopEv.nvBg::before{content:"";position:absolute;inset:-40px;z-index:0;background:url(fondos/menu_navidad_completo.webp) center/cover;filter:blur(22px) saturate(1.1);transform:scale(1.08);pointer-events:none}' +
+    '#shopEv.nvBg::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(14,6,20,.55),rgba(14,6,20,.72));pointer-events:none}' +
     '#shopEv.nvOpen>.evc:not(#nvEv),#shopEv.nvOpen>.evsp,#shopEv.nvOpen>.evrow{display:none}' +
     '#nvEv{position:relative;z-index:1;display:block;width:100%;max-width:1180px;margin:0 auto}' +
     '#nvEv .nvh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}' +
@@ -35397,6 +35399,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       var row = document.createElement('div'); row.className = 'evrow'; k.parentNode.insertBefore(row, k); row.appendChild(k);
       var c = document.createElement('button'); c.type = 'button'; c.className = 'nvcard'; c.setAttribute('data-nvopen', '1');
       var vis = (typeof NAVR_disp === 'function' && NAVR_disp());
+      ev.classList.add('nvBg');
       c.innerHTML = '<img alt="" src="fondos/menu_navidad_completo.webp"><div><span class="ek">' + esc(trx('Evento')) + '</span><span class="nm">' + esc(trx('Evento de Navidad')) + '</span><span class="pr">' + esc(vis ? trx('Evento') : trx('Evento finalizado')) + '</span><span class="ed">' + esc(trx('Skins de personaje')) + ' · ' + esc(trx('Skins de ataque')) + ' · ' + esc(trx('Fondo de menú')) + '</span><span class="btn buy">' + esc(trx('Ver recompensas')) + '</span></div>';
       row.appendChild(c);
     }
@@ -35597,18 +35600,49 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     'border-image:url("' + (BOX || '') + '") 6 fill / 6px / 0 stretch;image-rendering:pixelated;box-shadow:3px 3px 0 rgba(0,0,0,.5);border-radius:0;transition:transform .12s steps(2)}' +
     '#nvGuiaBtn:hover,#nvGuiaBtn:focus-visible{filter:brightness(1.2);transform:translateY(-2px)}#nvGuiaBtn:active{transform:translateY(1px)}#nvGuiaBtn:focus-visible{outline:2px dashed #e07a7a;outline-offset:3px}' +
     '#nvGuiaBtn[hidden]{display:none}' +
-    '#nvGuiaOv{z-index:77}#nvGuiaOv .mbox{width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}' +
-    '#nvGuiaOv h2{margin:0;color:#ffd0d0;text-shadow:0 0 18px #ff5a5a88}#nvGuiaOv .nvgs{margin:2px 0 10px;color:#ff9a9a;font-size:12px;letter-spacing:.14em;text-transform:uppercase}' +
-    '#nvGuiaOv .nvgb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}' +
-    '#nvGuiaOv .nvgc{padding:8px 11px;background:#07080a;box-shadow:0 0 0 2px #4a2323,2px 2px 0 #000}#nvGuiaOv .nvgc b{display:block;color:#ffe3a0;font-size:13px;margin-bottom:2px}' +
-    '#nvGuiaOv .nvgc span{display:block;font-size:12.5px;line-height:1.45;color:rgba(232,225,208,.85)}#nvGuiaOv .nvgf{margin-top:10px;text-align:right}';
+    '#nvGuiaOv{z-index:77}#nvGuiaOv .mbox{width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0!important}' +
+    '#nvGuiaOv .nvgh{position:relative;flex:none;padding:22px 26px 16px;overflow:hidden;border-bottom:2px solid #5a2a2a;background:#1a0c14}' +
+    '#nvGuiaOv .nvgh::before{content:"";position:absolute;inset:0;background:url(fondos/menu_navidad_completo.webp) center 40%/cover;opacity:.55}' +
+    '#nvGuiaOv .nvgh::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,6,18,.9),rgba(14,6,18,.35) 60%,rgba(14,6,18,.7)),radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/37px 29px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px) 0 0/53px 41px;animation:nvsnow 9s linear infinite}' +
+    '@keyframes nvsnow{to{background-position:0 0,0 29px,0 41px}}' +
+    '#nvGuiaOv .nvgh>*{position:relative;z-index:1}#nvGuiaOv h2{margin:0;font-size:30px;color:#ffe3e3;text-shadow:0 2px 0 #1a0c10,0 0 22px #ff5a5acc}' +
+    '#nvGuiaOv .nvgs{margin:4px 0 0;color:#ffb0b0;font-size:12px;letter-spacing:.2em;text-transform:uppercase}' +
+    '#nvGuiaOv .nvgx{position:absolute;right:22px;top:14px;display:flex;gap:6px;align-items:flex-end;pointer-events:none}' +
+    '#nvGuiaOv .nvgx i{display:block;image-rendering:pixelated;background-repeat:no-repeat}' +
+    '#nvGuiaOv .nvgb{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px;scrollbar-width:thin;align-content:start}' +
+    '#nvGuiaOv .nvgc{position:relative;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:linear-gradient(135deg,rgba(32,14,22,.96),rgba(10,8,14,.96));box-shadow:0 0 0 2px var(--c,#4a2323),3px 3px 0 #000}' +
+    '#nvGuiaOv .nvgc.w{grid-column:1/-1}#nvGuiaOv .nvgc .ic{flex:none;width:76px;overflow:hidden;min-height:76px;display:flex;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c,#e07a7a) 35%,transparent),transparent 70%)}' +
+    '#nvGuiaOv .nvgc.w .ic{width:130px}#nvGuiaOv .nvgc .ic img{max-width:60px;max-height:84px;image-rendering:pixelated;object-fit:contain}#nvGuiaOv .nvgc .ic i{display:block;image-rendering:pixelated;background-repeat:no-repeat}' +
+    '#nvGuiaOv .nvgc .tx{min-width:0}#nvGuiaOv .nvgc b{display:flex;align-items:center;gap:7px;color:#ffe3a0;font-size:14px;margin-bottom:3px}' +
+    '#nvGuiaOv .nvgc b em{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--c,#e07a7a);color:#1a0c10;font-size:12px;font-weight:700}' +
+    '#nvGuiaOv .nvgc span{display:block;font-size:12.5px;line-height:1.45;color:rgba(240,232,214,.88)}' +
+    '#nvGuiaOv .nvgc .ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#nvGuiaOv .nvgc .ch u{text-decoration:none;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:2px 7px;color:#14080c;background:var(--k)}' +
+    '#nvGuiaOv .nvgf{flex:none;padding:10px 18px 14px;text-align:right;border-top:1px solid #3a2020}' +
+    '@media(max-width:700px){#nvGuiaOv .nvgb{grid-template-columns:1fr}#nvGuiaOv .nvgx{display:none}#nvGuiaOv h2{font-size:22px}}';
   document.head.appendChild(st);
   var ov = document.createElement('div'); ov.className = 'ov center mdl'; ov.id = 'nvGuiaOv'; ov.hidden = true; ov.setAttribute('data-nt', '1');
-  ov.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><h2></h2><div class="nvgs"></div><div class="nvgb"></div><div class="nvgf"><button class="btn" type="button" data-nvg="x"></button></div></div>';
+  ov.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="nvgh"><h2></h2><div class="nvgs"></div><div class="nvgx"></div></div><div class="nvgb"></div><div class="nvgf"><button class="btn" type="button" data-nvg="x"></button></div></div>';
   document.body.appendChild(ov);
+  function spr(src, fw, fh, sw, k, extra) { return '<i style="width:' + Math.round(fw * k) + 'px;height:' + Math.round(fh * k) + 'px;background-image:url(' + src + ');background-size:' + Math.round(sw * k) + 'px auto;' + (extra || '') + '"></i>'; }
+  function gift(c) { return spr('objetos/navidad/regalo_' + c + '.png', 150, 184, 1200, .42); }
+  function skinImg(cls) { return '<img alt="" src="skins/' + cls + '_navidad_retrato.png">'; }
+  var COL = ['#e0605a', '#ff8fb1', '#ff5a5a', '#f2d27a', '#6cbcff', '#9fe0a8'];
+  function iconos(i) {
+    if (i === 0) return spr('enemigos/navidad/goblin_navidad.png', 194, 114, 1552, .5);
+    if (i === 1) return gift('rojo') + gift('verde') + gift('azul');
+    if (i === 2) return '<img alt="" src="objetos/navidad/baston_azucar.png" style="width:34px"><img alt="" src="objetos/navidad/baston_azucar.png" style="width:50px">';
+    if (i === 3) return skinImg('sorc');
+    if (i === 4) return skinImg('sorc') + skinImg('barb');
+    return '<svg viewBox="0 0 24 24" width="54" height="54" style="image-rendering:pixelated"><rect x="3" y="5" width="18" height="16" fill="#f4eee0"/><rect x="3" y="5" width="18" height="5" fill="#d83a3a"/><rect x="7" y="2" width="2" height="5" fill="#ffd36a"/><rect x="15" y="2" width="2" height="5" fill="#ffd36a"/><path d="M12 12l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#e0a020"/></svg>';
+  }
+  var CH = {1: [['#e0605a', ['Furia', 'Fury', 'Fúria', 'Fureur', 'Ярость', '怒り']], ['#5ee07e', ['Aguante', 'Endurance', 'Resistência', 'Endurance', 'Стойкость', '忍耐']], ['#6cbcff', ['Pacto', 'Pact', 'Pacto', 'Pacte', 'Пакт', '契約']]]};
   function pinta() {
     ov.querySelector('h2').textContent = L(TX.tit); ov.querySelector('.nvgs').textContent = L(TX.sub);
-    ov.querySelector('.nvgb').innerHTML = TX.s.map(function (s) { return '<div class="nvgc"><b>' + esc(L(s[0])) + '</b><span>' + esc(L(s[1])) + '</span></div>'; }).join('');
+    ov.querySelector('.nvgx').innerHTML = spr('objetos/navidad/regalo_rojo.png', 150, 184, 1200, .36) + spr('objetos/navidad/regalo_azul.png', 150, 184, 1200, .46) + spr('objetos/navidad/regalo_verde.png', 150, 184, 1200, .36);
+    ov.querySelector('.nvgb').innerHTML = TX.s.map(function (s, i) {
+      var ch = (CH[i] || []).map(function (c) { return '<u style="--k:' + c[0] + '">' + esc(L(c[1])) + '</u>'; }).join('');
+      return '<div class="nvgc' + (i === 1 || i === 5 ? ' w' : '') + '" style="--c:' + COL[i] + '"><div class="ic">' + iconos(i) + '</div><div class="tx"><b><em>' + (i + 1) + '</em>' + esc(L(s[0])) + '</b><span>' + esc(L(s[1])) + '</span>' + (ch ? '<div class="ch">' + ch + '</div>' : '') + '</div></div>';
+    }).join('');
     ov.querySelector('[data-nvg]').textContent = L(TX.ok);
   }
   function abre() { pinta(); ov.hidden = false; try { meta.navGuiaVista = 1; saveMeta(); } catch (e) {} }
