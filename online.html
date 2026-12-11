@@ -35617,11 +35617,13 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     '#nvGuiaOv .nvgc b em{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--c,#e07a7a);color:#1a0c10;font-size:12px;font-weight:700}' +
     '#nvGuiaOv .nvgc span{display:block;font-size:12.5px;line-height:1.45;color:rgba(240,232,214,.88)}' +
     '#nvGuiaOv .nvgc .ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#nvGuiaOv .nvgc .ch u{text-decoration:none;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:2px 7px;color:#14080c;background:var(--k)}' +
-    '#nvGuiaOv .nvgf{flex:none;padding:10px 18px 14px;text-align:right;border-top:1px solid #3a2020}' +
-    '@media(max-width:700px){#nvGuiaOv .nvgb{grid-template-columns:1fr}#nvGuiaOv .nvgx{display:none}#nvGuiaOv h2{font-size:22px}}';
+    '#nvGuiaOv .nvgf{flex:none;padding:10px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #3a2020}#nvGuiaOv .nvgf .btn[disabled]{opacity:.35;pointer-events:none}' +
+    '#nvGuiaOv .nvgd{display:flex;gap:8px}#nvGuiaOv .nvgd i{width:10px;height:10px;background:#3a2a30;cursor:pointer;transition:.15s}#nvGuiaOv .nvgd i.on{background:#f2d27a;transform:scale(1.3)}' +
+    '#nvGuiaOv .nvgb.pg{display:flex;align-items:center;justify-content:center;min-height:250px;padding:18px 26px}#nvGuiaOv .nvgb.pg .nvgc{width:100%;max-width:700px;padding:20px 22px;gap:22px;align-items:center;animation:nvpg .25s ease}#nvGuiaOv .nvgb.pg .nvgc .ic,#nvGuiaOv .nvgb.pg .nvgc.w .ic{width:170px;min-height:150px}#nvGuiaOv .nvgb.pg .nvgc .ic img{max-width:110px;max-height:150px}#nvGuiaOv .nvgb.pg .nvgc b{font-size:22px;margin-bottom:8px}#nvGuiaOv .nvgb.pg .nvgc b em{width:28px;height:28px;font-size:16px}#nvGuiaOv .nvgb.pg .nvgc span{font-size:16px;line-height:1.55}#nvGuiaOv .nvgb.pg .nvgc .ic{overflow:visible;width:auto!important;min-width:150px}#nvGuiaOv .nvgb.pg .nvgc .ic i{zoom:1.5}#nvGuiaOv .nvgf .btn{white-space:nowrap;padding-left:12px;padding-right:12px}#nvGuiaOv .nvgb.pg .nvgc .ic svg{width:90px;height:90px}@keyframes nvpg{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}' +
+    '@media(max-width:700px){#nvGuiaOv .nvgb.pg .nvgc{flex-direction:column;text-align:center}#nvGuiaOv .nvgb.pg .nvgc b{justify-content:center}#nvGuiaOv .nvgb{grid-template-columns:1fr}#nvGuiaOv .nvgx{display:none}#nvGuiaOv h2{font-size:22px}}';
   document.head.appendChild(st);
   var ov = document.createElement('div'); ov.className = 'ov center mdl'; ov.id = 'nvGuiaOv'; ov.hidden = true; ov.setAttribute('data-nt', '1');
-  ov.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="nvgh"><h2></h2><div class="nvgs"></div><div class="nvgx"></div></div><div class="nvgb"></div><div class="nvgf"><button class="btn" type="button" data-nvg="x"></button></div></div>';
+  ov.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="nvgh"><h2></h2><div class="nvgs"></div><div class="nvgx"></div></div><div class="nvgb"></div><div class="nvgf"><button class="btn" type="button" data-nvg="p"></button><div class="nvgd"></div><button class="btn" type="button" data-nvg="n"></button></div></div>';
   document.body.appendChild(ov);
   function spr(src, fw, fh, sw, k, extra) { return '<i style="width:' + Math.round(fw * k) + 'px;height:' + Math.round(fh * k) + 'px;background-image:url(' + src + ');background-size:' + Math.round(sw * k) + 'px auto;' + (extra || '') + '"></i>'; }
   function gift(c) { return spr('objetos/navidad/regalo_' + c + '.png', 150, 184, 1200, .42); }
@@ -35639,16 +35641,33 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   function pinta() {
     ov.querySelector('h2').textContent = L(TX.tit); ov.querySelector('.nvgs').textContent = L(TX.sub);
     ov.querySelector('.nvgx').innerHTML = spr('objetos/navidad/regalo_rojo.png', 150, 184, 1200, .36) + spr('objetos/navidad/regalo_azul.png', 150, 184, 1200, .46) + spr('objetos/navidad/regalo_verde.png', 150, 184, 1200, .36);
-    ov.querySelector('.nvgb').innerHTML = TX.s.map(function (s, i) {
-      var ch = (CH[i] || []).map(function (c) { return '<u style="--k:' + c[0] + '">' + esc(L(c[1])) + '</u>'; }).join('');
-      return '<div class="nvgc' + (i === 1 || i === 5 ? ' w' : '') + '" style="--c:' + COL[i] + '"><div class="ic">' + iconos(i) + '</div><div class="tx"><b><em>' + (i + 1) + '</em>' + esc(L(s[0])) + '</b><span>' + esc(L(s[1])) + '</span>' + (ch ? '<div class="ch">' + ch + '</div>' : '') + '</div></div>';
-    }).join('');
-    ov.querySelector('[data-nvg]').textContent = L(TX.ok);
+    var N = TX.s.length; if (pg < 0) pg = 0; if (pg > N - 1) pg = N - 1;
+    var i = pg, sx = TX.s[i];
+    var ch = (CH[i] || []).map(function (c) { return '<u style="--k:' + c[0] + '">' + esc(L(c[1])) + '</u>'; }).join('');
+    var gb = ov.querySelector('.nvgb'); gb.className = 'nvgb pg';
+    gb.innerHTML = '<div class="nvgc" style="--c:' + COL[i] + '"><div class="ic">' + iconos(i) + '</div><div class="tx"><b><em>' + (i + 1) + '</em>' + esc(L(sx[0])) + '</b><span>' + esc(L(sx[1])) + '</span>' + (ch ? '<div class="ch">' + ch + '</div>' : '') + '</div></div>';
+    var d = ''; for (var k = 0; k < N; k++) d += '<i data-nvd="' + k + '" class="' + (k === pg ? 'on' : '') + '"></i>';
+    ov.querySelector('.nvgd').innerHTML = d;
+    var bp = ov.querySelector('[data-nvg="p"]'), bn = ov.querySelector('[data-nvg="n"]');
+    bp.textContent = '← ' + L(NV.atras); bp.disabled = pg === 0;
+    bn.textContent = pg === N - 1 ? L(TX.ok) : L(NV.sig) + ' →';
   }
-  function abre() { pinta(); ov.hidden = false; try { meta.navGuiaVista = 1; saveMeta(); } catch (e) {} }
+  var NV = {atras: ['Atrás', 'Back', 'Voltar', 'Retour', 'Назад', '戻る'], sig: ['Siguiente', 'Next', 'Seguinte', 'Suivant', 'Далее', '次へ']};
+  var pg = 0;
+  function ir(d) { if (d > 0 && pg >= TX.s.length - 1) { cierra(); return; } pg += d; pinta(); }
+  function abre() { pg = 0; pinta(); ov.hidden = false; try { meta.navGuiaVista = 1; saveMeta(); } catch (e) {} }
   function cierra() { ov.hidden = true; }
-  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-nvg]')) cierra(); });
-  window.addEventListener('keydown', function (e) { if (!ov.hidden && (e.key === 'Escape' || e.key === 'Enter')) { cierra(); e.stopPropagation(); e.preventDefault(); } }, true);
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov) return cierra();
+    var t = e.target.closest('[data-nvg]'), dd = e.target.closest('[data-nvd]');
+    if (dd) { pg = +dd.getAttribute('data-nvd'); pinta(); } else if (t) ir(t.getAttribute('data-nvg') === 'p' ? -1 : 1);
+  });
+  window.addEventListener('keydown', function (e) {
+    if (ov.hidden) return;
+    var k = e.key; if (k !== 'Escape' && k !== 'Enter' && k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+    if (k === 'Escape') cierra(); else if (k === 'ArrowLeft') ir(-1); else ir(1);
+    e.stopPropagation(); e.preventDefault();
+  }, true);
   window.navidadGuia = abre;
 
   var menu = document.getElementById('menu'), btn = null;
