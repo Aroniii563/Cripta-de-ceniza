@@ -513,12 +513,12 @@ input[type=text],input[type=search],input[type=email],input[type=password],texta
 @media (max-height:520px){
 html .ov:not(#lvlOv):not(#guiaOv),html #dailyOv,html #calOv,html #hud{--ms:.74;scale:var(--ms);transform-origin:0 0;inset:0 auto auto 0!important;width:calc(100% / var(--ms))!important;height:calc(100% / var(--ms))!important}
 html #tbRow,html #pauseBtn{scale:.78;transform-origin:100% 0}
-html #guiaBtn,html #xBtn,html #ttBtn,html #repBtn{scale:.78;transform-origin:100% 100%}
+html #guiaBtn,html #nvGuiaBtn,html #xBtn,html #ttBtn,html #repBtn{scale:.78;transform-origin:100% 100%}
 html #tutBox{scale:.8;transform-origin:50% 0}
 }
 @media (max-height:400px){
 html .ov:not(#lvlOv):not(#guiaOv),html #dailyOv,html #calOv,html #hud{--ms:.66}
-html #tbRow,html #pauseBtn,html #guiaBtn,html #xBtn,html #ttBtn,html #repBtn{scale:.7}
+html #tbRow,html #pauseBtn,html #guiaBtn,html #nvGuiaBtn,html #xBtn,html #ttBtn,html #repBtn{scale:.7}
 }
 </style>
 
@@ -7139,7 +7139,8 @@ function onUi(){
   onFillCls();
 }
 (function(){var st=document.createElement('style');st.textContent='#modeBar{gap:18px 48px!important;margin:8px 0!important}#modeBar .mdcard:not(#onCoop){min-height:clamp(220px,calc(38vh + (100vh - 800px)*.19),620px);padding:14px 24px}#modeBar .mdcard:not(#onCoop) img{width:min(100%,clamp(120px,calc(19vh + (100vh - 800px)*.42),380px))}#onCoop .nm{font-size:clamp(26px,2.6vw,60px)}';document.head.appendChild(st)})();
-function onMapName(i){return i===CEN_MAP?'Torre de ceniza':(MAPS[i]?MAPS[i].n:'')}
+function onNavM(i){return typeof NAVMAPA!=='undefined'&&i===NAVMAPA.MI}
+function onMapName(i){return i===CEN_MAP?'Torre de ceniza':onNavM(i)?'Navidad · evento':(MAPS[i]?MAPS[i].n:'')}
 function onHeroes(){return Object.keys(CLASSES).filter(ownsHero)}
 function onFillCls(){
   var sel=$('onCls');if(!sel)return;
@@ -7185,9 +7186,9 @@ function onList(){
   $('onRdy').textContent=ON.mem[ON.me]&&ON.mem[ON.me].rdy?'Quitar listo':'Listo';
   $('onRdy').hidden=ON.host;
   var sel=$('onMap'),tx=$('onMapTxt');
-  if(ON.host){var cm=onCommon();if(cm.indexOf(ON.map)<0)ON.map=cm[0];var h='';cm.forEach(function(i){h+='<option value="'+i+'"'+(i===ON.map?' selected':'')+'>'+onMapName(i)+'</option>'});if(sel._h!==h){sel._h=h;sel.innerHTML=h}sel.value=String(ON.map);sel.hidden=false;tx.textContent=''}
+  if(ON.host){var cm=onCommon().slice();try{if(window.NAVR_disp&&NAVR_disp())cm.push(NAVMAPA.MI)}catch(e){}if(cm.indexOf(ON.map)<0)ON.map=cm[0];var h='';cm.forEach(function(i){h+='<option value="'+i+'"'+(i===ON.map?' selected':'')+'>'+onMapName(i)+'</option>'});if(sel._h!==h){sel._h=h;sel.innerHTML=h}sel.value=String(ON.map);sel.hidden=false;tx.textContent=''}
   else{sel.hidden=true;tx.textContent=onMapName(ON.map||0)}
-  var okH=!!(hardOk(ON.map||0))&&ON.map!==CEN_MAP,okI=!!meta.infinite&&ON.map!==5&&ON.map!==CEN_MAP;
+  var okH=!!(hardOk(ON.map||0))&&ON.map!==CEN_MAP&&!onNavM(ON.map),okI=!!meta.infinite&&ON.map!==5&&ON.map!==CEN_MAP&&!onNavM(ON.map);
   if(ON.host){
     if(!okH)ON.hard=false;if(!okH)ON.mut=false;if(ON.hard)ON.mut=false;if(!okI)ON.inf=false;
     var ch=$('onHard'),ci=$('onInf'),cmu=$('onMut');ch.checked=!!ON.hard;cmu.checked=!!ON.mut;ci.checked=!!ON.inf;ch.disabled=!okH;cmu.disabled=!okH;ci.disabled=!okI;
@@ -7265,6 +7266,7 @@ function onHostMsg(pid,m){
   else if(m.t==='pq'){NET.send(pid,{t:'pr',ts:m.ts})}
   else if(m.t==='alt'){var pa=PL.find(function(q){return q.net===pid});if(pa&&window.al2Interact)al2Interact(pa)}
   else if(m.t==='chop'){var pc=PL.find(function(q){return q.net===pid});if(pc&&window.COFOPEN)window.COFOPEN(pc,m.id)}
+  else if(m.t==='nve'){var pn=PL.find(function(q){return q.net===pid});if(pn&&window.NAVR_interact)NAVR_interact(pn)}
 }
 function onJoin(){
   var c=$('onCode').value.trim().toUpperCase();if(c.length<4){onMsg('Escribe el código de sala.');return}
@@ -7325,7 +7327,7 @@ function gen(v,d){ /* copia genérica: solo valores simples, profundidad limitad
   var o={};for(var k in v){if(SKIP[k])continue;var x=v[k];if(typeof x==='function')continue;if(x&&typeof x==='object'&&d>=3)continue;o[k]=gen(x,d+1)}return o}
 var EK=['nid','x','y','r','h','hp','maxHp','boss','elite','col','flash','kind','atkT','mv','wt','flip','hopPh','_lm','type','spr','trans','gob','name','dead','hf','zs','fake','ph','mim','wake','gk','hunt','xs','mq'];
 var SK=['x','y','vx','vy','col','r','spr','friendly','hm','bn','soul','ph'];
-var OK=['x','y','t','heal','v','mag'];
+var OK=['x','y','t','heal','v','mag','cane'];
 var XK=['x','y','s','col','size','t'];
 var CK=['x','y','type','boss','t','flip','k'];
 var PVK=['an','inv','flash','reviveT','orbA','orbMax','orbList','spec','bar','bolts','crows','dgL','lzs','monks','sph','tomes','tors','rains','amSp','angRays','mtL','angA','angN','angRad','angSpin','angT','angW','angCd','angCh','mtFire','mtN','mtR','rn','tnT','barCd','sphMax','sphRad','sphSpd','dgMax','dgMul','skinId','monkHp','monkMax','monkReach','amCallInt','amMax','amRet','lt','auraR','walk'];
@@ -7344,7 +7346,7 @@ function onBegin(cls,me,host,msg,mapBytes){
   ON.on=true;ON.paused=false;$('pauseOv').hidden=true;ON.rk=false;ON.cls=cls.slice();ON.host=host;ON.me=me;ON.inLobby=false;$('onl').hidden=true;onPill();ON.q=0;ON.last=-1;ON.nid={};ON.lvl=null;ON.tk=0;
   var mi=(msg&&msg.map)||0;ON.mi=mi;
   seeded((msg&&msg.seed)||1,function(){startRun(cls[0],mi)});
-  RUNHARD=!!(msg&&msg.hard)&&mi!==CEN_MAP;RUNINF=!!(msg&&msg.inf)&&mi!==5&&mi!==CEN_MAP;RUNMUT=!!(msg&&msg.mut)&&mi!==CEN_MAP&&!RUNHARD;HM=(RUNHARD||RUNMUT)?1+(HARDP[curMap]||.15):1;
+  RUNHARD=!!(msg&&msg.hard)&&mi!==CEN_MAP&&!onNavM(mi);RUNINF=!!(msg&&msg.inf)&&mi!==5&&mi!==CEN_MAP&&!onNavM(mi);RUNMUT=!!(msg&&msg.mut)&&mi!==CEN_MAP&&!onNavM(mi)&&!RUNHARD;HM=(RUNHARD||RUNMUT)?1+(HARDP[curMap]||.15):1;
   PL=cls.map(function(k,i){var mm=host&&i>0?ON.mem[i]:null,sv0=null;
     if(mm&&mm.lv){sv0={lv:meta.lv,off:meta.off,sk:meta.skinSel,sks:meta.skins};meta.lv=mm.lv;meta.off=mm.off||{};if(mm.sk)meta.skinSel=mm.sk;if(mm.sks)meta.skins=mm.sks}
     var p;try{p=mkPlayer(k,i)}finally{if(sv0){meta.lv=sv0.lv;meta.off=sv0.off;meta.skinSel=sv0.sk;meta.skins=sv0.sks}}
@@ -7462,6 +7464,7 @@ function onSend(){
     B.G=G;
     if(RUNMUT&&window.mutPack)B.MU=mutPack(true);
     if(window.al2Pack)B.AL=al2Pack();
+    if(window.NAVR_pack){try{var nvp=NAVR_pack();if(nvp)B.NV=nvp}catch(e){}}
     var msgs=[A,B3];var prb=NET.peers[g.net];var busy=prb&&prb.u&&prb.u.bufferedAmount>20000;if(ON.tk%2===0&&!busy)msgs.push(B);
     if(ON.tk%2===0){msgs.push({t:'v',q:ON.q,pv:PL.map(function(p,j){if(j!==gi&&!inView(c,p.x,p.y))return null;var o={};PVK.forEach(function(k){if(p[k]!==undefined)o[k]=gen(p[k],0)});return o})})}
     if(ON.tk%10===0){var st={t:'st',me:gi,s:{}};STK.forEach(function(k){st.s[k]=gen(g[k],0)});NET.send(g.net,st)}
@@ -7508,6 +7511,7 @@ function onApplySnap2(s){
   if(window.COFAPPLY)window.COFAPPLY(s.CH);
   if(s.MU&&window.mutNet)mutNet(s.MU);
   if(s.AL&&window.al2Net)al2Net(s.AL);
+  if(s.NV&&window.NAVR_net){try{NAVR_net(s.NV)}catch(e){}}
   haz=s.H;sfx=s.Y||[];
   var G=s.G||{};
   if(typeof sbHaz!=='undefined')sbHaz=G.sb||[];
@@ -7543,6 +7547,7 @@ function onGuestStep(dt){
   shots.forEach(function(e){if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt}});
   [fxs,zones,haz,texts,corpses,sfx,orbs].forEach(function(a){a.forEach(function(o){if(o.t!==undefined)o.t+=dt})});
   P=PL[ON.me];
+  if(window.NAVR_gstep){try{NAVR_gstep(dt)}catch(e){}}
   if(RUNMUT&&window.mutGuest)mutGuest(dt);
   var k8=Math.min(1,dt*10);cam.x+=(P.x-cam.x)*k8;cam.y+=(P.y-cam.y)*k8;
 }
@@ -7633,12 +7638,14 @@ var setPause_on=setPause;setPause=function(v){
   var rb=$('roomBtn');if(rb)rb.hidden=!(nv&&ON.room);
   keys={};if(!ON.host)onSendIn();
 };
-var die_on=die;die=function(){if(ON.on&&ON.host)NET.bcast({t:'end',k:kills,bk:bossKills});die_on();onEndUi()};
+var die_on=die;die=function(){if(ON.on&&ON.host){var nvx=(window.NAVR&&NAVR.on)?{nv:1,nvt:window.NAVR_total?NAVR_total():0}:{};NET.bcast(Object.assign({t:'end',k:kills,bk:bossKills},nvx))}die_on();onEndUi()};
 var victory_on=victory;victory=function(){if(ON.on&&ON.host&&state==='play')NET.bcast({t:'end',w:1,k:kills,bk:bossKills});victory_on();onEndUi()};
 function onEndUi(){if(ON.on){var b=$('againBtn');if(b)b.style.display='none'}}
+if(window.TEST_BUILD)window.__onl={ON:ON,NET:NET,onList:onList,onBegin:onBegin,onGuestMsg:onGuestMsg,onSend:onSend,pl:function(){return PL},en:function(){return enemies},sa:function(){return SA}};
 function onGuestEnd(m){
   if(!ON.on||state==='dead')return;
   var own=ON.own;coop=false;PL=[own];P=own;kills=m.k||kills;bossKills=m.bk||0;state='play';offerStyle(false);$('lvlOv').hidden=true;
+  if(m.nv&&window.NAVR_guestEnd){var nvr=false;try{nvr=NAVR_guestEnd(m)}catch(e){}if(nvr)return}
   if(m.w){won=true;victory()}else die();
 }
 $('roomBtn').addEventListener('click',function(){
@@ -10565,7 +10572,7 @@ var EV_LANZ = {inicio: '2026-11-13T17:30:00Z', fin: '2026-11-27T17:30:00Z'};   /
     modoBar();
     normales.forEach(function (q) { var e = shop.querySelector(q); if (e) { if (modo === 'asp') e.style.removeProperty('display'); else e.style.setProperty('display', 'none', 'important'); } });
     ev.hidden = modo !== 'ev';
-    if (modo === 'ev') { pintaEv(); if (!fondo) { try { fondo = fondoLanzamiento(ev); } catch (e) { fondo = null; } } }
+    if (modo === 'ev') pintaEv();   /* sin el fondo animado de «El Primer Capítulo» en Eventos */
     else if (fondo) { fondo.stop(); fondo = null; }
   }
   bar.addEventListener('click', function (e) { var b = e.target.closest('[data-sm]'); if (b) { modo = b.getAttribute('data-sm'); aplica(); } });
@@ -32926,7 +32933,7 @@ var REGALOS = {activo: false, elegidos: [], lista: [],
     var of = g.of;
     try { cadaJ(function (q) { if (of.f) of.f(q); }); } catch (e) { try { softErr('regalos', e); } catch (e2) {} }
     try { if (of.horda) of.horda(R.mod); } catch (e) {}
-    R.elegidos.push({ronda: R.ronda, color: g.color, nombre: of.nombre});
+    R.elegidos.push({ronda: R.ronda, color: g.color, nombre: of.nombre, texto: of.texto, malo: of.malo || '', x: g.x, y: g.y});
     var C = COL[g.color] || COL.rojo;
     try { burst(g.x, g.y - .2, C.luz, 22); ring(g.x, g.y, 1.6, .5, C.luz); addText(g.x, g.y - .6, tr(of.nombre), C.c, 18); } catch (e) {}
     try { toast(tr(of.nombre) + ': ' + tr(of.texto) + (of.malo ? ' · ' + tr(of.malo) : '')); } catch (e) {}
@@ -32975,9 +32982,12 @@ var REGALOS = {activo: false, elegidos: [], lista: [],
     R.lista.forEach(function (g) { if (g.st !== 0 || g.at < CFG.caida) return; var d = Math.hypot(p.x - g.x, p.y - g.y); if (d < CFG.openR && d < bd) { bd = d; best = g; } });
     if (best) elegir(best);
   }
+  R.interactuar = interactuar;
   window.addEventListener('keydown', function (e) {
     if (!R.activo || state !== 'play' || e.repeat) return;
     var k = (e.key || '').toLowerCase(), own = (typeof ON !== 'undefined' && ON.on && ON.own) ? ON.own : PL[0];
+    /* invitado del cooperativo online: pide al anfitrión que abra el regalo que tiene al lado */
+    if (k === 'e' && typeof ON !== 'undefined' && ON.on && !ON.host) { try { NET.send(NET.hostId, {t: 'nve'}); } catch (er) {} return; }
     if (k === 'e') interactuar(own);
     else if (k === 'enter' && typeof coop !== 'undefined' && coop) interactuar(PL[1]);
   });
@@ -34921,11 +34931,17 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   function disp() { try { return !!window.TEST_BUILD || NAVMAPA.enTemporada(); } catch (e) { return false; } }
   function trx(s) { try { return typeof tr === 'function' ? tr(s) : s; } catch (e) { return s; } }
   function online() { try { return typeof ON !== 'undefined' && ON.on; } catch (e) { return false; } }
+  function guest() { try { return typeof ON !== 'undefined' && ON.on && !ON.host; } catch (e) { return false; } }
   function carmN() { return (meta.carm | 0); }
   window.NAVR_disp = disp;
 
   /* ---------- caramelos ---------- */
   function commit() {
+    if (guest()) {   /* cooperativo online: el invitado cobra lo que el equipo ha juntado desde la última vez */
+      var d = (NAVR.gTot | 0) - (NAVR.gPaid | 0);
+      if (d > 0) { NAVR.gPaid += d; NAVR.carmTot += d; meta.carm = carmN() + d; try { saveMeta(); } catch (e) {} }
+      return;
+    }
     if (NAVR.carm > 0) { meta.carm = carmN() + NAVR.carm; NAVR.carmTot += NAVR.carm; NAVR.carm = 0; try { saveMeta(); } catch (e) {} }
   }
   NAVR.commit = commit;
@@ -34954,6 +34970,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     try { S('xp'); } catch (e) {}
   };
   function recogeTodo() {
+    if (guest()) return;
     for (var i = orbs.length - 1; i >= 0; i--) if (orbs[i].cane) { NAVR.carm += orbs[i].v; orbs.splice(i, 1); }
   }
   function sinAltares() {
@@ -35078,7 +35095,7 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   };
   var sr0 = startRun;
   startRun = function (key, mi) {
-    if (mi === NAVMAPA.MI) NAVR.on = !!NAVR.arm && !online(); else if (mi !== 0) NAVR.on = false;
+    if (mi === NAVMAPA.MI) NAVR.on = !!NAVR.arm || online(); else if (mi !== 0 || online()) NAVR.on = false;
     NAVR.arm = false;
     var r = sr0.apply(this, arguments);
     if (NAVR.on) init();
@@ -35086,7 +35103,9 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   };
   function init() {
     NAVR.ronda = 0; NAVR.fase = 'regalo'; NAVR.quota = 0; NAVR.spawned = 0; NAVR.carm = 0; NAVR.carmTot = 0; NAVR.carmMul = 1; NAVR.carmFlat = 0; NAVR.fin = false; NAVR.listo = false;
+    NAVR.gTot = 0; NAVR.gPaid = 0; NAVR.gSeen = 0; NAVR.gF = '';
     try { nextBoss = 1e9; } catch (e) {}
+    if (guest()) return;   /* el invitado solo refleja lo que manda el anfitrión */
     var w = function () {
       if (!NAVR.on) return;
       if (state !== 'play' || !PL.length) { setTimeout(w, 100); return; }
@@ -35111,16 +35130,19 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
   var die0 = die;
   die = function () {
     if (NAVR.on) recogeTodo();
-    var on = NAVR.on, n = NAVR.carm, ron = Math.min(NAVR.ronda, C.total), r = die0.apply(this, arguments);
+    var on = NAVR.on, n = guest() ? Math.max(0, (NAVR.gTot | 0) - (NAVR.gPaid | 0)) : NAVR.carm, ron = Math.min(NAVR.ronda, C.total), r = die0.apply(this, arguments);
     if (on) { commit(); try { resumen(n); $('deadSub').textContent += ' ' + trx('Ronda alcanzada') + ': ' + ron + '.'; } catch (e) {} }
     return r;
   };
-  function victoria() {
+  function victoria(m) {
     if (state !== 'play') return;
+    var gst = guest();
     state = 'dead'; P = PL[0]; NAVR.fin = true;
-    NAVR.carm += C.bonusSanta;
-    var gan = NAVR.carm;
+    if (gst) { if (m && m.nvt != null) NAVR.gTot = Math.max(NAVR.gTot | 0, m.nvt | 0); }
+    else NAVR.carm += C.bonusSanta;
     commit(); meta.navidadWins = (meta.navidadWins | 0) + 1;
+    if (online() && ON.host) { try { NET.bcast({t: 'end', w: 1, nv: 1, k: kills, bk: bossKills, nvt: NAVR_total()}); } catch (e) {} }
+    if (online()) { try { onEndUi(); } catch (e) {} }
     var r = endRun('navidad'), lv = 0;
     PL.forEach(function (q) { lv = Math.max(lv, q.level); });
     $('deadTitle').textContent = trx('¡Feliz Navidad!');
@@ -35194,8 +35216,104 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
     if (n > C.rondas) { plaza(); santa(); } else empieza(n);
     return 'Ronda ' + n;
   };
+  /* ---------- cooperativo online ----------
+     El anfitrión juega toda la partida (rondas, regalos, goblins, Santa). Los invitados reciben en el mensaje de estado
+     (B.NV): fase, ronda, tiempo, caramelos del equipo, los regalos que hay en el suelo y, en la última ronda, lo que
+     hace falta para dibujar al jefe. Cualquier jugador puede abrir un regalo (al quedarse encima o con E) y el efecto
+     vale para todo el equipo. Los caramelos son del equipo: cada jugador cobra el total en su cuenta. */
+  window.NAVR_total = function () { return (NAVR.carmTot | 0) + (NAVR.carm | 0); };
+  window.NAVR_interact = function (p) { try { REGALOS.interactuar(p); } catch (e) {} };
+  function packSanta() {
+    try {
+      var b = SA.boss, fx = SA.fx || [];
+      var vivo = !!(b && !b.dead);
+      if (!vivo && !fx.length) return 0;
+      var o = {};
+      if (vivo) o.b = {ss: b.ss, st: +(b.st || 0).toFixed(2), step: b.step | 0, z: +(b.z || 0).toFixed(1), al: b.alpha === undefined ? 1 : +b.alpha.toFixed(2), hide: b.hide ? 1 : 0, face: b.face ? 1 : 0,
+        fase: b.fase, dano: +(b.dano || 0).toFixed(2), tm: b.team ? gen(b.team, 2) : 0};
+      o.fx = fx.slice(0, 70).map(function (f) {
+        var c = {};
+        for (var k in f) {
+          var v = f[k]; if (typeof v === 'function') continue;
+          if (k === 'e') { c.eB = 1; continue; }
+          if (v && typeof v === 'object') c[k] = gen(v, 2); else c[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v;
+        }
+        return c;
+      });
+      return o;
+    } catch (e) { return 0; }
+  }
+  window.NAVR_pack = function () {
+    if (!NAVR.on || !online() || !ON.host) return 0;
+    var o = {f: NAVR.fase, r: NAVR.ronda, t: +(NAVR.t || 0).toFixed(1), c: window.NAVR_total(), p: NAVR.carm | 0}, R = REGALOS;
+    if (R.activo && R.lista.length) o.g = R.lista.map(function (g) { return [g.color, g.of.nombre, g.of.texto, g.of.malo || '', +g.x.toFixed(2), +g.y.toFixed(2), g.st, +g.at.toFixed(2), +g.ot.toFixed(2), +g.hold.toFixed(2), g.i, +g.ph.toFixed(2)]; });
+    var ne = R.elegidos.length; o.n = ne;
+    if (ne) { var q = R.elegidos[ne - 1]; o.e = [q.nombre, q.texto || '', q.malo || '', q.color, +(q.x || 0).toFixed(2), +(q.y || 0).toFixed(2)]; }
+    var sa = packSanta(); if (sa) o.sa = sa;
+    return o;
+  };
+  function applySanta(sa) {
+    if (!sa) { if (SA.fx && SA.fx.length) SA.fx = []; SA.boss = null; return; }
+    var e = null, i;
+    for (i = 0; i < enemies.length; i++) if (enemies[i].kind === 'santa') { e = enemies[i]; break; }
+    if (e && sa.b) {
+      var b = sa.b; e.santa = true; e.boss = true; e.ss = b.ss; e.st = b.st; e.step = b.step; e.z = b.z; e.alpha = b.al; e.hide = !!b.hide; e.face = !!b.face; e.fase = b.fase; e.dano = b.dano; e.team = b.tm || null;
+      SA.boss = e;
+    } else SA.boss = null;
+    SA.fx = (sa.fx || []).map(function (f) { if (f.eB) { f.e = SA.boss; delete f.eB; } return f; });
+  }
+  window.NAVR_net = function (o) {
+    if (!guest() || !o) return;
+    var f0 = NAVR.fase;
+    NAVR.on = true; NAVR.fase = o.f; NAVR.ronda = o.r; NAVR.t = o.t; NAVR.gTot = Math.max(NAVR.gTot | 0, o.c | 0); NAVR.carm = o.p | 0;
+    var R = REGALOS;
+    if (o.g && o.g.length) {
+      R.activo = true;
+      R.lista = o.g.map(function (a) { return {color: a[0], of: {nombre: a[1], texto: a[2], malo: a[3] || null}, x: a[4], y: a[5], st: a[6], at: a[7], ot: a[8], hold: a[9], i: a[10], ph: a[11], near: false}; });
+    } else if (R.activo) { R.activo = false; R.lista = []; }
+    if ((o.n | 0) > (NAVR.gSeen | 0)) {
+      NAVR.gSeen = o.n | 0;
+      if (o.e) {
+        try { toast(R.tr(o.e[0]) + ': ' + R.tr(o.e[1]) + (o.e[2] ? ' · ' + R.tr(o.e[2]) : '')); } catch (e) {}
+        try { burst(o.e[4], o.e[5] - .2, '#ffd36a', 18); ring(o.e[4], o.e[5], 1.6, .5, '#ffd36a'); } catch (e) {}
+      }
+    }
+    if (o.f !== f0) {
+      try {
+        if (o.f === 'ronda') toast(trx('Ronda') + ' ' + o.r + '/' + C.total);
+        else if (o.f === 'regalo') toast(trx('Elige un regalo'));
+        else if (o.f === 'fin') toast(trx('Ronda superada'));
+        else if (o.f === 'santa') toast(trx('¡Santa Claus!'));
+      } catch (e) {}
+      if (o.f === 'fin' || o.f === 'regalo') commit();
+    }
+    applySanta(o.sa);
+    pintaHud();
+  };
+  var gH = 0;
+  window.NAVR_gstep = function (dt) {
+    if (!NAVR.on || !guest()) return;
+    if (NAVR.fase === 'ronda' && NAVR.t > 0) NAVR.t -= dt;
+    var R = REGALOS, own = ON.own;
+    if (R.activo) R.lista.forEach(function (g) {
+      if (g.st === 0) g.at += dt; else g.ot += dt;
+      g.near = !!(own && g.st === 0 && g.at >= R.cfg.caida && Math.hypot(own.x - g.x, own.y - g.y) < R.cfg.openR);
+    });
+    /* en el modo Navidad todos los enemigos normales son goblins navideños (los pequeños son 'zombie', los grandes 'brute') */
+    for (var gi = 0; gi < enemies.length; gi++) { var ge = enemies[gi]; if (!ge.boss && !ge.sprk) ge.sprk = ge.type === 'brute' ? 'goblin_grande' : 'goblin_navidad'; }
+    if (SA.fx) SA.fx.forEach(function (f) { if (f.t !== undefined) f.t += dt; });
+    if (SA.boss) SA.boss.st = (SA.boss.st || 0) + dt;
+    gH -= dt; if (gH <= 0) { gH = .25; pintaHud(); }
+  };
+  window.NAVR_guestEnd = function (m) {
+    if (!NAVR.on || !m.nv || !guest()) return false;
+    if (m.nvt != null) NAVR.gTot = Math.max(NAVR.gTot | 0, m.nvt | 0);
+    if (!m.w) return false;
+    victoria(m); return true;
+  };
+
   NAVR.regalos = regalos; NAVR.empieza = empieza; NAVR.finRonda = finRonda;
-  NAVR.dbg = function () { return enemies; }; window.NAVR = NAVR;
+  NAVR.dbg = function () { return enemies; }; NAVR.dbgPL = function () { return PL; }; NAVR.dbgReg = function () { return REGALOS; }; NAVR.dbgCoop = function () { return coop; }; window.NAVR = NAVR;
 })();
 
 /* ==========================================================================
@@ -35406,6 +35524,135 @@ var NAVR = {on: false, arm: false, ronda: 0, fase: '', quota: 0, spawned: 0, sp:
       'Fiebre del azúcar': 'シュガーラッシュ', '+40% de caramelos y +10% de daño': 'キャンディ+40%、ダメージ+10%', '+25% de goblins': 'ゴブリン+25%', 'Dulce envenenado': '毒入りキャンディ', 'Banquete de élite': 'エリートの宴', 'Azúcar morena': '黒砂糖', '+40% de vida de los goblins': 'ゴブリンの体力+40%', '+80% de vida de los goblins': 'ゴブリンの体力+80%', '+25% de velocidad de los goblins': 'ゴブリンの速度+25%', '+30% de daño de los goblins': 'ゴブリンのダメージ+30%', '20% de goblins élite': 'ゴブリンの20%がエリート', '+50% de vida y +15% de velocidad de los goblins': 'ゴブリンの体力+50%・速度+15%', '+70% de caramelos': 'キャンディ+70%', '+120% de caramelos': 'キャンディ+120%', '+50% de caramelos': 'キャンディ+50%'}
   };
   try { Object.keys(T).forEach(function (l) { if (I18N_DATA[l]) Object.keys(T[l]).forEach(function (k) { if (I18N_DATA[l][k] === undefined) I18N_DATA[l][k] = T[l][k]; }); }); if (typeof i18nLoad === 'function') i18nLoad(); } catch (e) {}
+})();
+
+/* ==========================================================================
+   GUÍA DEL EVENTO DE NAVIDAD
+   · Un botón con un regalo, a la izquierda de «Guía», abre una guía corta del evento. Solo aparece mientras
+     el evento está activo (NAVR_disp()).
+   · El día del evento (la primera vez que se entra al menú con el evento activo) la guía sale sola en pantalla.
+     Se recuerda en meta.navGuiaVista.
+   ========================================================================== */
+(function () {
+  var LI = {es: 0, en: 1, pt: 2, fr: 3, ru: 4, ja: 5};
+  function li() { try { return LI[LANG] || 0; } catch (e) { return 0; } }
+  function L(a) { return a[li()] || a[0]; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  var TX = {
+    btn: ['Guía del evento de Navidad', 'Christmas event guide', 'Guia do evento de Natal', 'Guide de l’événement de Noël', 'Гид по рождественскому событию', 'クリスマスイベントのガイド'],
+    tit: ['Evento de Navidad', 'Christmas event', 'Evento de Natal', 'Événement de Noël', 'Рождественское событие', 'クリスマスイベント'],
+    sub: ['Guía rápida', 'Quick guide', 'Guia rápido', 'Guide rapide', 'Краткий гид', 'クイックガイド'],
+    ok: ['Entendido', 'Got it', 'Entendi', 'Compris', 'Понятно', 'わかった'],
+    s: [
+      [['Rondas', 'Rounds', 'Rondas', 'Manches', 'Раунды', 'ラウンド'],
+       ['Entra en Jugar → Navidad. Hay 10 rondas: en cada una sobrevive 60 segundos a los goblins navideños. Entre ronda y ronda te curas un poco.',
+        'Go to Play → Christmas. There are 10 rounds: survive the Christmas goblins for 60 seconds in each one. You heal a little between rounds.',
+        'Vá em Jogar → Natal. São 10 rondas: em cada uma, sobreviva 60 segundos aos goblins natalinos. Você recupera um pouco de vida entre as rondas.',
+        'Va dans Jouer → Noël. Il y a 10 manches : dans chacune, survis 60 secondes face aux gobelins de Noël. Tu récupères un peu de vie entre les manches.',
+        'Откройте «Играть» → «Рождество». Всего 10 раундов: в каждом нужно продержаться 60 секунд против рождественских гоблинов. Между раундами вы немного лечитесь.',
+        '「プレイ」→「クリスマス」から始めます。全10ラウンドで、各ラウンド60秒間クリスマスのゴブリンから生き延びましょう。ラウンドの合間に少し回復します。']],
+      [['Regalos', 'Gifts', 'Presentes', 'Cadeaux', 'Подарки', 'プレゼント'],
+       ['Antes de cada ronda caen tres regalos. Acércate a uno y pulsa E (o quédate encima) para abrirlo. Rojo: Furia (ataque). Verde: Aguante (defensa). Azul: Pacto (gran mejora a cambio de goblins más duros). Su efecto dura toda la partida y se acumula. A veces un regalo da más caramelos a cambio de goblins más fuertes.',
+        'Three gifts drop before each round. Walk up to one and press E (or stand on it) to open it. Red: Fury (attack). Green: Endurance (defense). Blue: Pact (a big boost in exchange for tougher goblins). The effect lasts the whole run and stacks. Sometimes a gift gives more candy in exchange for stronger goblins.',
+        'Três presentes caem antes de cada ronda. Aproxime-se de um e pressione E (ou fique em cima) para abri-lo. Vermelho: Fúria (ataque). Verde: Resistência (defesa). Azul: Pacto (grande melhoria em troca de goblins mais duros). O efeito dura a partida toda e se acumula. Às vezes um presente dá mais doces em troca de goblins mais fortes.',
+        'Trois cadeaux tombent avant chaque manche. Approche-toi d’un cadeau et appuie sur E (ou reste dessus) pour l’ouvrir. Rouge : Fureur (attaque). Vert : Endurance (défense). Bleu : Pacte (gros bonus en échange de gobelins plus coriaces). L’effet dure toute la partie et se cumule. Parfois un cadeau donne plus de bonbons contre des gobelins plus forts.',
+        'Перед каждым раундом падают три подарка. Подойдите к одному и нажмите E (или встаньте на него), чтобы открыть. Красный — Ярость (атака). Зелёный — Стойкость (защита). Синий — Пакт (сильное усиление в обмен на более крепких гоблинов). Эффект действует всю игру и суммируется. Иногда подарок даёт больше конфет в обмен на более сильных гоблинов.',
+        '各ラウンドの前に3つのプレゼントが降ってきます。近づいてEキーを押す（または上に立つ）と開けられます。赤：怒り（攻撃）、緑：忍耐（防御）、青：契約（強力な強化と引き換えにゴブリンが強くなる）。効果はその試合中ずっと続き、重なります。ゴブリンが強くなる代わりにキャンディが増えるプレゼントもあります。']],
+      [['Caramelos', 'Candy', 'Doces', 'Bonbons', 'Конфеты', 'キャンディ'],
+       ['Los goblins sueltan bastones de caramelo (los grandes, siempre). Cógelos pasando por encima; al acabar la ronda los que queden se recogen solos. Los goblins pequeños huyen de ti y los grandes te persiguen.',
+        'Goblins drop candy canes (the big ones always do). Walk over them to pick them up; whatever is left is collected automatically when the round ends. Small goblins run away from you, big ones chase you.',
+        'Os goblins largam bengalas doces (os grandes sempre). Passe por cima para pegar; o que sobrar é recolhido sozinho no fim da ronda. Os goblins pequenos fogem de você e os grandes perseguem.',
+        'Les gobelins lâchent des cannes en sucre (les gros en lâchent toujours). Passe dessus pour les ramasser ; celles qui restent sont ramassées toutes seules à la fin de la manche. Les petits gobelins te fuient, les gros te poursuivent.',
+        'Гоблины роняют леденцовые трости (большие — всегда). Проходите по ним, чтобы подобрать; оставшиеся подберутся сами в конце раунда. Маленькие гоблины убегают от вас, большие — преследуют.',
+        'ゴブリンはキャンディケインを落とします（大きいゴブリンは必ず）。上を通ると拾え、残ったものはラウンド終了時に自動で回収されます。小さいゴブリンは逃げ、大きいゴブリンは追いかけてきます。']],
+      [['Tienda del evento', 'Event shop', 'Loja do evento', 'Boutique de l’événement', 'Магазин события', 'イベントショップ'],
+       ['Gasta los caramelos en Tienda → Eventos → Evento de Navidad: skins de personaje, skins de ataque y un fondo de menú.',
+        'Spend your candy in Shop → Events → Christmas event: character skins, attack skins and a menu background.',
+        'Gaste seus doces em Loja → Eventos → Evento de Natal: skins de personagem, skins de ataque e um fundo de menu.',
+        'Dépense tes bonbons dans Boutique → Événements → Événement de Noël : skins de personnage, skins d’attaque et un fond de menu.',
+        'Тратьте конфеты в «Магазин» → «События» → «Рождественское событие»: облики персонажей, облики атак и фон меню.',
+        'キャンディは「ショップ」→「イベント」→「クリスマスイベント」で使えます。キャラクタースキン、攻撃スキン、メニュー背景が手に入ります。']],
+      [['Cooperativo', 'Co-op', 'Cooperativo', 'Coopératif', 'Кооператив', '協力プレイ'],
+       ['Se puede jugar en cooperativo, local y online. Cualquier jugador puede abrir un regalo y su efecto vale para todo el equipo. Los caramelos que se juntan en la partida los recibe cada jugador.',
+        'You can play it in co-op, local and online. Any player can open a gift and its effect applies to the whole team. Every player receives the candy collected during the run.',
+        'Dá para jogar em cooperativo, local e online. Qualquer jogador pode abrir um presente e o efeito vale para toda a equipe. Cada jogador recebe os doces coletados na partida.',
+        'Tu peux y jouer en coopératif, en local et en ligne. N’importe quel joueur peut ouvrir un cadeau et son effet vaut pour toute l’équipe. Chaque joueur reçoit les bonbons récoltés pendant la partie.',
+        'Можно играть в кооперативе — локальном и онлайн. Любой игрок может открыть подарок, и его эффект действует на всю команду. Собранные за игру конфеты получает каждый игрок.',
+        'ローカル・オンラインの協力プレイに対応しています。誰でもプレゼントを開けられ、その効果はチーム全員に適用されます。試合で集めたキャンディは全員がもらえます。']],
+      [['Fechas', 'Dates', 'Datas', 'Dates', 'Даты', '期間'],
+       ['El evento está disponible del 1 de diciembre al 6 de enero.',
+        'The event is available from December 1 to January 6.',
+        'O evento fica disponível de 1º de dezembro a 6 de janeiro.',
+        'L’événement est disponible du 1er décembre au 6 janvier.',
+        'Событие доступно с 1 декабря по 6 января.',
+        'イベントは12月1日から1月6日まで開催されます。']]
+    ]
+  };
+  var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="image-rendering:pixelated;display:block"><rect x="3" y="10" width="18" height="11" fill="#d83a3a"/><rect x="3" y="10" width="18" height="2" fill="#f06a6a"/><rect x="2" y="7" width="20" height="4" fill="#ea4848"/><rect x="2" y="7" width="20" height="1.5" fill="#f58a8a"/><rect x="10.5" y="7" width="3" height="14" fill="#ffd36a"/><path d="M12 7C9 7 7 5.5 7.5 4C8 2.5 10.5 3.5 12 7Z" fill="#ffd36a"/><path d="M12 7C15 7 17 5.5 16.5 4C16 2.5 13.5 3.5 12 7Z" fill="#ffd36a"/></svg>';
+  function disp() { try { return typeof NAVR_disp === 'function' && NAVR_disp(); } catch (e) { return false; } }
+  var BOX = window.__PXBOX;
+  var st = document.createElement('style');
+  st.textContent =
+    '#nvGuiaBtn{position:fixed;z-index:5;bottom:42px;right:330px;width:44px;height:44px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;background:#0c0d0e;border:6px solid transparent;' +
+    'border-image:url("' + (BOX || '') + '") 6 fill / 6px / 0 stretch;image-rendering:pixelated;box-shadow:3px 3px 0 rgba(0,0,0,.5);border-radius:0;transition:transform .12s steps(2)}' +
+    '#nvGuiaBtn:hover,#nvGuiaBtn:focus-visible{filter:brightness(1.2);transform:translateY(-2px)}#nvGuiaBtn:active{transform:translateY(1px)}#nvGuiaBtn:focus-visible{outline:2px dashed #e07a7a;outline-offset:3px}' +
+    '#nvGuiaBtn[hidden]{display:none}' +
+    '#nvGuiaOv{z-index:77}#nvGuiaOv .mbox{width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}' +
+    '#nvGuiaOv h2{margin:0;color:#ffd0d0;text-shadow:0 0 18px #ff5a5a88}#nvGuiaOv .nvgs{margin:2px 0 10px;color:#ff9a9a;font-size:12px;letter-spacing:.14em;text-transform:uppercase}' +
+    '#nvGuiaOv .nvgb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}' +
+    '#nvGuiaOv .nvgc{padding:8px 11px;background:#07080a;box-shadow:0 0 0 2px #4a2323,2px 2px 0 #000}#nvGuiaOv .nvgc b{display:block;color:#ffe3a0;font-size:13px;margin-bottom:2px}' +
+    '#nvGuiaOv .nvgc span{display:block;font-size:12.5px;line-height:1.45;color:rgba(232,225,208,.85)}#nvGuiaOv .nvgf{margin-top:10px;text-align:right}';
+  document.head.appendChild(st);
+  var ov = document.createElement('div'); ov.className = 'ov center mdl'; ov.id = 'nvGuiaOv'; ov.hidden = true; ov.setAttribute('data-nt', '1');
+  ov.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><h2></h2><div class="nvgs"></div><div class="nvgb"></div><div class="nvgf"><button class="btn" type="button" data-nvg="x"></button></div></div>';
+  document.body.appendChild(ov);
+  function pinta() {
+    ov.querySelector('h2').textContent = L(TX.tit); ov.querySelector('.nvgs').textContent = L(TX.sub);
+    ov.querySelector('.nvgb').innerHTML = TX.s.map(function (s) { return '<div class="nvgc"><b>' + esc(L(s[0])) + '</b><span>' + esc(L(s[1])) + '</span></div>'; }).join('');
+    ov.querySelector('[data-nvg]').textContent = L(TX.ok);
+  }
+  function abre() { pinta(); ov.hidden = false; try { meta.navGuiaVista = 1; saveMeta(); } catch (e) {} }
+  function cierra() { ov.hidden = true; }
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-nvg]')) cierra(); });
+  window.addEventListener('keydown', function (e) { if (!ov.hidden && (e.key === 'Escape' || e.key === 'Enter')) { cierra(); e.stopPropagation(); e.preventDefault(); } }, true);
+  window.navidadGuia = abre;
+
+  var menu = document.getElementById('menu'), btn = null;
+  if (menu) {
+    btn = document.createElement('button'); btn.type = 'button'; btn.id = 'nvGuiaBtn'; btn.hidden = true; btn.innerHTML = ICON;
+    btn.addEventListener('click', abre); menu.appendChild(btn);
+  }
+  function coloca() {
+    if (!btn) return;
+    var on = disp(); btn.hidden = !on; btn.title = btn.getAttribute('aria-label') || ''; btn.title = L(TX.btn); btn.setAttribute('aria-label', L(TX.btn));
+    if (!on) return;
+    var g = document.getElementById('guiaBtn'); if (!g || !g.offsetParent) return;
+    var r = g.getBoundingClientRect();
+    btn.style.right = Math.round(window.innerWidth - r.left + 8) + 'px';   /* a la izquierda del botón «Guía» */
+    btn.style.bottom = Math.round(window.innerHeight - r.bottom) + 'px';
+  }
+  var _is = typeof i18nSet === 'function' ? i18nSet : null;
+  if (_is) i18nSet = function () { var r = _is.apply(this, arguments); try { coloca(); if (!ov.hidden) pinta(); } catch (e) {} return r; };
+  window.addEventListener('resize', function () { try { coloca(); } catch (e) {} });
+  /* la guía sale sola la primera vez que se entra al menú con el evento activo */
+  function libre() {
+    try {
+      if (state !== 'menu' || !disp() || meta.navGuiaVista) return false;
+      var tb = document.getElementById('tutBox'); if (tb && tb.getClientRects().length && getComputedStyle(tb).display !== 'none') return false;
+      var o = document.querySelectorAll('.ov:not([hidden])');
+      for (var i = 0; i < o.length; i++) if (o[i].id !== 'nvGuiaOv' && o[i].id !== 'menu' && o[i].getClientRects().length && getComputedStyle(o[i]).display !== 'none' && getComputedStyle(o[i]).visibility !== 'hidden') return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  var n = 0, iv = setInterval(function () {
+    try { coloca(); } catch (e) {}
+    if (++n > 400) { clearInterval(iv); return; }
+    if (libre() && ++libre.k >= 2) { clearInterval(iv); abre(); }
+    else if (!libre()) libre.k = 0;
+  }, 1500);
+  libre.k = 0;
+  window.__navGuiaEstado = function () { return {st: state, vista: meta.navGuiaVista, disp: disp(), libre: libre()}; };
+  var sm = showMenu; showMenu = function () { var r = sm.apply(this, arguments); setTimeout(function () { try { coloca(); } catch (e) {} }, 60); return r; };
 })();
 
 /* ---------- Música y volumen ---------- */
